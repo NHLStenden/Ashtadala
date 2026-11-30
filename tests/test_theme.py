@@ -325,6 +325,42 @@ class InstallationTests(unittest.TestCase):
         self.assertIn('GTK styles differ from this source', out.getvalue())
         self.assertIn('GTK4 override was modified or removed', out.getvalue())
 
+    def test_diagnose_reports_shell_source_change_without_writes(self):
+        self.install()
+        shell = self.paths['user_theme'] / 'gnome-shell/gnome-shell.css'
+        before = shell.read_bytes(), self.paths['state'].read_bytes(), self.settings.copy()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            t.diagnose()
+        self.assertIn('Shell styles: current on disk', out.getvalue())
+        out = io.StringIO()
+        with mock.patch.object(t, 'stock_shell_resource', return_value=(SHELL_SOURCE + '\n/* upstream update */', Path('/mock.gresource'))), contextlib.redirect_stdout(out):
+            t.diagnose()
+        self.assertIn('GNOME Shell source differs', out.getvalue())
+        self.assertIn('Shell styles differ from this source', out.getvalue())
+        self.assertEqual((shell.read_bytes(), self.paths['state'].read_bytes(), self.settings), before)
+
+    def test_diagnose_reports_unverifiable_shell_source(self):
+        self.install()
+        out = io.StringIO()
+        with mock.patch.object(t, 'stock_shell_resource', side_effect=t.ThemeError('resource unavailable')), contextlib.redirect_stdout(out):
+            t.diagnose()
+        self.assertIn('Shell styles: unable to verify: resource unavailable', out.getvalue())
+        self.assertIn('GTK4 user import: valid', out.getvalue())
+
+    def test_diagnose_detects_shell_template_change(self):
+        original = t.expand
+        def old_expand(name, values):
+            return original(name, values) + ('\n/* older overrides */' if name == 'shell-extra.css' else '')
+        with mock.patch.object(t, 'expand', side_effect=old_expand):
+            self.install()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            t.diagnose()
+        self.assertIn('Theme files: valid', out.getvalue())
+        self.assertIn('Shell styles differ from this source', out.getvalue())
+        self.assertNotIn('GNOME Shell source differs', out.getvalue())
+
     def test_reconfigure_and_upgrade_preserves_original_settings(self):
         self.install('#ef9369')
         self.install('#bc83ff')

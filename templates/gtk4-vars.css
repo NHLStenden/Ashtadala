@@ -80,29 +80,29 @@ label link:not(:disabled), button.link:not(:disabled) {color: @LINK@;}
 label link:visited:not(:disabled), button.link:visited:not(:disabled) {color: @LINK_VISITED@;}
 label link:hover:not(:disabled), button.link:hover:not(:disabled) {color: @LINK_HOVER@;}
 label link:active:not(:disabled), button.link:active:not(:disabled) {color: @LINK@;}
-/* Links inside selected rows. */
-.navigation-sidebar > row:selected label link:not(:disabled),
-.navigation-sidebar > child:selected label link:not(:disabled),
-.navigation-sidebar > flowboxchild:selected label link:not(:disabled),
-.navigation-sidebar > row:selected button.link:not(:disabled),
-.navigation-sidebar > child:selected button.link:not(:disabled),
-.navigation-sidebar > flowboxchild:selected button.link:not(:disabled) {
+/* Apply selection ink only when the filled selection is active. */
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) {
   color: @SELECTION_FG@;
 }
 
 /* Opaque sidebar selection */
-.navigation-sidebar > row:selected:not(:disabled),
-.navigation-sidebar > child:selected:not(:disabled),
-.navigation-sidebar > flowboxchild:selected:not(:disabled) {
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)),
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)),
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)) {
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
 }
-.navigation-sidebar > row:selected:not(:disabled) label,
-.navigation-sidebar > row:selected:not(:disabled) image,
-.navigation-sidebar > child:selected:not(:disabled) label,
-.navigation-sidebar > child:selected:not(:disabled) image,
-.navigation-sidebar > flowboxchild:selected:not(:disabled) label,
-.navigation-sidebar > flowboxchild:selected:not(:disabled) image {
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label,
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) image,
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)) label,
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)) image,
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)) label,
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)) image {
   color: @SELECTION_FG@;
 }
 
@@ -245,9 +245,9 @@ windowcontrols > button.close:not(:disabled):active > image {
 /* Fixed cyan keyboard focus; native geometry. */
 @media (prefers-contrast: no-preference) {
   button:focus:focus-visible:not(:disabled):not(:backdrop),
-  row:focus:focus-visible:not(:disabled):not(:backdrop),
-  child:focus:focus-visible:not(:disabled):not(:backdrop),
-  flowboxchild:focus:focus-visible:not(:disabled):not(:backdrop),
+  row:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),
+  child:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),
+  flowboxchild:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),
   treeview.view:focus:focus-visible:not(:disabled):not(:backdrop),
   iconview.view:focus:focus-visible:not(:disabled):not(:backdrop),
   tab:focus:focus-visible:not(:disabled):not(:backdrop),
@@ -271,9 +271,9 @@ windowcontrols > button.close:not(:disabled):active > image {
     outline-offset: 1px;
   }
   /* Inset focus on selected rows. */
-  .navigation-sidebar > row:selected:focus:focus-visible:not(:disabled):not(:backdrop),
-  .navigation-sidebar > child:selected:focus:focus-visible:not(:disabled):not(:backdrop),
-  .navigation-sidebar > flowboxchild:selected:focus:focus-visible:not(:disabled):not(:backdrop) {
+  .navigation-sidebar > row:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),
+  .navigation-sidebar > child:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),
+  .navigation-sidebar > flowboxchild:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)) {
     outline-color: @SELECTION_FG@;
   }
 }

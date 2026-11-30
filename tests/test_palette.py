@@ -68,17 +68,24 @@ class PaletteTests(unittest.TestCase):
                             ('circle207', 'CLOSE'), ('circle116', 'CLOSE'), ('rect271', 'ACCENT'),
                             ('path1856', 'SECONDARY_ACCENT'),
                             ('rect227', 'SURFACE'), ('rect233', 'SURFACE'),
-                            ('rect235', 'SURFACE')]:
+                            ('rect235', 'SURFACE'), ('rect90', 'SURFACE'),
+                            ('rect278', 'HOVER'), ('rect282', 'HOVER'),
+                            ('rect284', 'HOVER'), ('rect290', 'HOVER'),
+                            ('rect248', 'POPUP'), ('rect249', 'POPUP'),
+                            ('rect275', 'ACCENT'), ('rect283', 'ACCENT'),
+                            ('rect285', 'ACCENT'), ('path1938', 'SPLIT'),
+                            ('path1941', 'SPLIT'), ('path1948', 'SPLIT')]:
             self.assertEqual(by_id[ident].get('fill'), v[role])
-        for ident, color in [('rect234', '#4b4c55'),
-                             ('rect90', '#262730'), ('rect278', '#4a4b67')]:
-            self.assertEqual(by_id[ident].get('fill'), color)
+        # Unchecked GTK switch is inherited from the toolkit, not a palette token.
+        self.assertEqual(by_id['rect234'].get('fill'), '#4b4c55')
         for ident in ('rect268', 'rect270'):
             self.assertEqual(by_id[ident].get('fill'), v['LEVEL'])
             self.assertIn('fill:' + v['LEVEL'] + ';', by_id[ident].get('style'))
         for ident in ('text274', 'text275', 'text278', 'text284', 'text290',
-                      'path1940', 'path1943', 'path1950', 'circle283',
+                      'circle283',
                       'ref-icon-1600-228', 'ref-icon-1825-225', 'ref-icon-1599-439'):
             self.assertEqual(by_id[ident].get('fill'), v['ACCENT_FG'])
+        for ident in ('path1940', 'path1943', 'path1950'):
+            self.assertEqual(by_id[ident].get('fill'), v['SPLIT_FG'])
         for ident in ('path1906', 'path117'):
             self.assertEqual(by_id[ident].get('stroke'), v['DEEP'])

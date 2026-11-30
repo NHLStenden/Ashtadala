@@ -83,6 +83,19 @@ class RefinementTests(unittest.TestCase):
                 for state, color in zip(('hover', 'active'), shades[1:]):
                     self.assertIn(f'background-color: {color};', '\n'.join(declarations(css, prefix + ':' + state)))
 
+    def test_sidebar_selection_does_not_override_drop_feedback(self):
+        css = re.sub(r'/\*.*?\*/', '', t.gtk4_override(t.ACCENTS['peach']), flags=re.S)
+        for node in ('row', 'child', 'flowboxchild'):
+            prefix = f'.navigation-sidebar > {node}:selected'
+            selectors = [selector.strip() for head in re.findall(r'([^{}]+)\{[^{}]*\}', css)
+                         for selector in head.split(',') if selector.strip().startswith(prefix)]
+            self.assertEqual(len(selectors), 8)
+            for selector in selectors:
+                self.assertIn(':not(:disabled)', selector)
+                self.assertIn(':not(:drop(active))', selector)
+            self.assertTrue(declarations(css, prefix + ':not(:disabled):not(:drop(active))'))
+            self.assertTrue(declarations(css, f'{node}:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active))'))
+
     def test_menu_targeting(self):
         v = t.tokens(t.ACCENTS['peach'])
         self.assertGreaterEqual(t.contrast(v['MENU_HOVER'], v['POPUP']), 1.3)

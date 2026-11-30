@@ -24,7 +24,7 @@ class WidgetRoleTests(unittest.TestCase):
         css = t.gtk4_override('#fb996c')
         self.assertIn('.navigation-sidebar > row:selected:not(:disabled)', css)
         self.assertIn('background-color: #ee8dac;\n  color: #13161e;', css)
-        self.assertIn('.navigation-sidebar > row:selected:not(:disabled) label', css)
+        self.assertIn('.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label', css)
         self.assertNotIn('--window-fg-color:', css)
         self.assertIn('--accent-bg-color: #fb996c;', css)
         self.assertIn('scale:not(.color) {\n  --accent-bg-color: #90c970;', css)

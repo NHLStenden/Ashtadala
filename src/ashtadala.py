@@ -999,13 +999,18 @@ def uninstall(args):
     print('Log out and back in to fully return to the previous GNOME Shell style.')
 
 
-def do_validate() -> None:
+def do_validate(python_only: bool = False) -> None:
     from unittest import defaultTestLoader, TextTestRunner
     suite = defaultTestLoader.discover(str(ROOT / 'tests'), pattern='test_*.py')
     result = TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise ThemeError('Tests failed')
-    print('Unit tests passed. Fedora/GNOME runtime behavior requires testing on the target machine.')
+    print('Python tests passed.', flush=True)
+    if not python_only:
+        for name in ('test-hook.sh', 'test-install.sh'):
+            run(['bash', str(ROOT / 'native-accent-hook' / 'tests' / name)], capture=False)
+        print('Native hook tests passed.')
+    print('Fedora/GNOME runtime behavior requires testing on the target machine.')
 
 
 def diagnose() -> None:
@@ -1075,6 +1080,20 @@ def diagnose() -> None:
             print('  ', path)
     else:
         print('GTK styles: current on disk (running apps may still use older CSS)')
+    # A Shell update can leave an intact but outdated generated stylesheet.
+    try:
+        source, _ = stock_shell_resource()
+        if state.get('shell_source_sha') != sha(source):
+            print('GNOME Shell source differs from the installed theme source.')
+        shell, _ = shell_recolor(source, accent)
+        check_quick_settings_css(shell, accent)
+        installed = Path(state['theme_path']) / 'gnome-shell/gnome-shell.css'
+        if not installed.is_file() or installed.read_bytes() != shell.encode():
+            print('Shell styles differ from this source; run ./install.sh after checking compatibility.')
+        else:
+            print('Shell styles: current on disk (running Shell may still use older CSS)')
+    except (ThemeError, OSError, ValueError) as e:
+        print('Shell styles: unable to verify:', e)
     try:
         owned_file(p['gtk_override'], state['gtk_override_sha'], 'GTK4 override')
         user_css = p['gtk_css'].read_text(encoding='utf-8') if p['gtk_css'].is_file() else ''
@@ -1108,7 +1127,8 @@ def parse_args():
     configure_cmd.add_argument('folder_color', nargs='?', help=argparse.SUPPRESS)
     cmd.add_parser('uninstall', help='Remove the theme and restore the previous settings')
     cmd.add_parser('diagnose', help='Inspect the installed theme and hook')
-    cmd.add_parser('validate', help='Run automated tests')
+    validate_cmd = cmd.add_parser('validate', help='Run Python and native hook tests')
+    validate_cmd.add_argument('--python-only', action='store_true', help='Skip native hook tests')
     return parser.parse_args()
 
 
@@ -1128,7 +1148,7 @@ def main():
         elif args.command == 'diagnose':
             diagnose()
         elif args.command == 'validate':
-            do_validate()
+            do_validate(args.python_only)
     except (ThemeError, OSError, ValueError) as e:
         print('ERROR:', e, file=sys.stderr)
         return 2
