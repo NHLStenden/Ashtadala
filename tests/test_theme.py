@@ -147,7 +147,7 @@ class ColorTests(unittest.TestCase):
             quick = css.split('Ashtadala Night managed Quick Settings')[1]
             self.assertIn('background-color: ' + accent + ';', quick)
             self.assertIn('color: ' + t.accent_foreground(accent) + ';', quick)
-            self.assertIn('st-mix(' + accent + ', #ffffff, 85%)', quick)
+            self.assertIn('background-color: ' + t.tokens(accent)['SPLIT'] + ';', quick)
             self.assertIn('.quick-toggle-menu-button:checked:hover', quick)
             self.assertIn('.quick-toggle:checked:focus', quick)
             self.assertNotIn('#6f8396', quick)

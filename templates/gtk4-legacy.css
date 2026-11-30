@@ -24,7 +24,7 @@
 
 /* GTK's stock stylesheet embeds colors that do not follow libadwaita's
  * variables. Match the dark theme's filled controls and native tab edges. */
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) {
   /* Stock GTK4 compiles these surface and control colors into its CSS.
    * Keep the fallbacks in the installed theme, not the libadwaita overlay. */
   window.background {background-color: @BG@;}

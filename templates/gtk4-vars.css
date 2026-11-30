@@ -80,7 +80,7 @@ label link:not(:disabled), button.link:not(:disabled) {color: @LINK@;}
 label link:visited:not(:disabled), button.link:visited:not(:disabled) {color: @LINK_VISITED@;}
 label link:hover:not(:disabled), button.link:hover:not(:disabled) {color: @LINK_HOVER@;}
 label link:active:not(:disabled), button.link:active:not(:disabled) {color: @LINK@;}
-/* Blue ink cannot contrast with an opaque pink navigation selection. */
+/* Links inside selected rows. */
 .navigation-sidebar > row:selected label link:not(:disabled),
 .navigation-sidebar > child:selected label link:not(:disabled),
 .navigation-sidebar > flowboxchild:selected label link:not(:disabled),
@@ -242,8 +242,7 @@ windowcontrols > button.close:not(:disabled):active > image {
   }
 }
 
-/* Fixed cyan keyboard focus; keep native widths, radii and transitions.
- * Both GTK4 layers use this block only in dark, normal-contrast mode. */
+/* Fixed cyan keyboard focus; native geometry. */
 @media (prefers-contrast: no-preference) {
   button:focus:focus-visible:not(:disabled):not(:backdrop),
   row:focus:focus-visible:not(:disabled):not(:backdrop),
@@ -271,7 +270,7 @@ windowcontrols > button.close:not(:disabled):active > image {
     outline-color: @FOCUS@;
     outline-offset: 1px;
   }
-  /* Our navigation selection is opaque; an inset cyan ring would vanish. */
+  /* Inset focus on selected rows. */
   .navigation-sidebar > row:selected:focus:focus-visible:not(:disabled):not(:backdrop),
   .navigation-sidebar > child:selected:focus:focus-visible:not(:disabled):not(:backdrop),
   .navigation-sidebar > flowboxchild:selected:focus:focus-visible:not(:disabled):not(:backdrop) {

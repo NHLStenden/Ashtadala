@@ -98,6 +98,45 @@ class RefinementTests(unittest.TestCase):
         ):
             self.assertIn(f'background-color: {v["MENU_HOVER"]};', '\n'.join(declarations(css, selector)))
 
+    def test_accent_state_contrast(self):
+        for r in range(0, 256, 17):
+            for g in range(0, 256, 17):
+                for b in range(0, 256, 17):
+                    v = t.tokens(f'#{r:02x}{g:02x}{b:02x}')
+                    for role in ('ACCENT', 'SPLIT'):
+                        for state in ('', '_HOVER', '_ACTIVE'):
+                            self.assertGreaterEqual(t.contrast(v[role + state], v[role + '_FG']), 4.5)
+
+    def test_shell_checked_states(self):
+        for accent in (*t.ACCENTS.values(), '#777777', '#7e69dd', '#000000', '#ffffff'):
+            v = t.tokens(accent)
+            css = t.expand('shell-extra.css', v)
+            for prefix, role in (
+                ('.quick-settings .quick-toggle:checked', 'ACCENT'),
+                ('.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked', 'SPLIT'),
+            ):
+                for suffix, state in (('', ''), (':hover', '_HOVER'), (':active', '_ACTIVE')):
+                    body = '\n'.join(declarations(css, prefix + suffix))
+                    self.assertIn(f'background-color: {v[role + state]};', body)
+                    self.assertIn(f'color: {v[role + "_FG"]};', body)
+                self.assertIn(f'box-shadow: inset 0 0 0 2px {v[role + "_FG"]} !important;',
+                              '\n'.join(declarations(css, prefix + ':focus')))
+
+    def test_dark_normal_contrast_scope(self):
+        accent = t.ACCENTS['peach']
+        css = t.gtk4_override(accent)
+        guard = '@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) {'
+        self.assertIn(guard, css)
+        start = css.index(guard) + len(guard)
+        depth = 1
+        for i, char in enumerate(css[start:], start):
+            depth += (char == '{') - (char == '}')
+            if depth == 0:
+                self.assertFalse(css[i + 1:].strip())
+                break
+        self.assertEqual(depth, 0)
+        self.assertIn(guard, t.gtk4_theme(accent))
+
     def test_terminal_ansi(self):
         p = terminal.terminal_colors()
         colors = p['palette']

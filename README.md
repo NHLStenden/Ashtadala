@@ -17,7 +17,7 @@ Run as your desktop user:
 ./uninstall.sh           # uninstall
 ```
 
-Missing Fedora packages (`gcc`, `binutils`, User Themes) can be installed with `sudo dnf`. Log out and back in after installation to reload GTK styles in all running apps, Shell changes, and the native accent hook.
+Requires Python 3, `gcc`, `binutils` and GNOME User Themes. Log out and back in after installation to reload GTK styles in all running apps, Shell changes, and the native accent hook.
 
 ## Design
 
@@ -34,8 +34,6 @@ peaking at gold to balance the visual intensity of warm and cool colors. Each ac
 The dark surfaces share a deep-blue hue of 270°, with lightness increasing in regular steps (`L = 0.23 + 0.03 × n`). Chroma varies
 according to each surface's role, with `C = 0.025` for the main background, creating a subtle visual hierarchy without competing
 with the accents.
-
-Together, these two color systems balance mathematical elegance, visual harmony, and everyday readability.
 
 ## License
 

@@ -127,14 +127,21 @@ def accent_foreground(accent: str) -> str:
 
 def tokens(accent: str) -> dict[str, str]:
     selection = ACCENTS['red']
-    fg = accent_foreground(accent)
-    def tint(amount: float) -> str:
-        return '#' + ''.join(f'{round(int(accent[i:i + 2], 16) * (1 - amount) + int(fg[i:i + 2], 16) * amount):02x}'
+    def mix(color: str, other: str, amount: float) -> str:
+        return '#' + ''.join(f'{round(int(color[i:i + 2], 16) * (1 - amount) + int(other[i:i + 2], 16) * amount):02x}'
                              for i in (1, 3, 5))
-    hover, active = tint(.10), tint(.20)
-    split = '#' + ''.join(f'{round(int(accent[i:i + 2], 16) * .85 + 255 * .15):02x}'
-                          for i in (1, 3, 5))
-    # Half-step between PANEL and SURFACE: a floating surface, not a hover fill.
+
+    def states(color: str) -> tuple[str, str, str]:
+        fg = accent_foreground(color)
+        target = fg
+        if contrast(mix(color, target, .20), fg) < 4.5:
+            target = '#ffffff' if fg != '#ffffff' else '#000000'
+        return fg, mix(color, target, .10), mix(color, target, .20)
+
+    fg, hover, active = states(accent)
+    split = mix(accent, '#ffffff', .15)
+    split_fg, split_hover, split_active = states(split)
+    # Half-step between PANEL and SURFACE.
     return dict(PALETTE, POPUP=oklch(.275, .0405, 270),
                 EDGE_ACTIVE='rgba(255,255,255,0.12)',
                 EDGE_INACTIVE='rgba(255,255,255,0.06)',
@@ -142,8 +149,10 @@ def tokens(accent: str) -> dict[str, str]:
                 CONTROL_NEUTRAL=oklch(.80, .025, 270),
                 TRACK=oklch(.56, .035, 270),
                 ACCENT=accent, ACCENT_FG=fg,
-                ACCENT_HOVER=hover, ACCENT_HOVER_FG=accent_foreground(hover),
-                ACCENT_ACTIVE=active, ACCENT_ACTIVE_FG=accent_foreground(active),
+                ACCENT_HOVER=hover, ACCENT_HOVER_FG=fg,
+                ACCENT_ACTIVE=active, ACCENT_ACTIVE_FG=fg,
+                SPLIT=split, SPLIT_FG=split_fg,
+                SPLIT_HOVER=split_hover, SPLIT_ACTIVE=split_active,
                 SELECTION=selection, SELECTION_FG=accent_foreground(selection),
                 SELECTION_HOVER=accent_shade('red', -.02),
                 SELECTION_ACTIVE=accent_shade('red', -.05),
@@ -153,7 +162,7 @@ def tokens(accent: str) -> dict[str, str]:
                 LEVEL_FG=accent_foreground(ACCENTS['green']),
                 PROGRESS=ACCENTS['green'],
                 PROGRESS_FG=accent_foreground(ACCENTS['green']),
-                FOCUS=ACCENTS['cyan'], FOCUS_SPLIT=accent_foreground(split),
+                FOCUS=ACCENTS['cyan'],
                 TAB=ACCENTS['purple'],
                 SECONDARY_ACCENT=FOLDER_COLOR,
                 LINK=ACCENTS['blue'],
@@ -212,7 +221,7 @@ def shell_recolor(css: str, accent: str) -> tuple[str, dict[str, int]]:
     css = re.sub(r'(?<![\w-])#[0-9a-fA-F]{6}(?![\da-fA-F])', replace, css)
     if counts['-st-accent-color'] == 0:
         raise ThemeError('GNOME Shell stylesheet has no native -st-accent-color tokens; release mismatch')
-    css += '\n/* Ashtadala Night: original native foreground/alpha preserved. */\n'
+    css += '\n/* Ashtadala overrides */\n'
     css += expand('shell-extra.css', values)
     # Calendar foregrounds depend on selection state.
     return css, counts
@@ -229,7 +238,7 @@ def check_quick_settings_css(shell_css: str, accent: str) -> None:
         '.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked',
         f'background-color: {accent};',
         f'color: {accent_foreground(accent)};',
-        f'st-mix({accent}, #ffffff, 85%)',
+        f'background-color: {tokens(accent)["SPLIT"]};',
     )
     missing = [part for part in expected if part not in extra]
     if missing:
@@ -240,15 +249,15 @@ def gtk4_override(accent: str) -> str:
     values = tokens(accent)
     # Named color aliases belong in the installed dark theme; here they could
     # affect libadwaita windows forced into light mode.
-    return ('/* Ashtadala Night: dark-only libadwaita palette. */\n'
-            '@media (prefers-color-scheme: dark) {\n'
+    return ('/* Ashtadala */\n'
+            '@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) {\n'
             + expand('gtk4-vars.css', values) + '\n}\n')
 
 
 def gtk4_theme(accent: str) -> str:
     values = tokens(accent)
     return ('@import url("resource:///org/gtk/libgtk/theme/Default/gtk-dark.css");\n'
-            + '@media (prefers-color-scheme: dark) {\n'
+            + '@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) {\n'
             + expand('gtk4-vars.css', values) + '}\n'
             + expand('gtk4-legacy.css', values))
 
@@ -925,7 +934,7 @@ def uninstall(args):
             'Name=Ashtadala Night Papirus', backup_parent, tree=True)
     attempt('GTK4 overlay', retire_component, p['gtk_override'],
             state.get('gtk_override_sha') if state else None,
-            '/* Ashtadala Night: dark-only libadwaita palette. */', backup_parent)
+            '/* Ashtadala */', backup_parent)
     if state and state.get('flatpak_enabled'):
         attempt('Flatpak permissions', restore_flatpak_permissions, state)
     named = {('org.gnome.desktop.interface', 'gtk-theme'): THEME,

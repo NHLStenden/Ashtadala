@@ -29,7 +29,7 @@ class FocusTests(unittest.TestCase):
                 for name in ('ACCENT', 'ACCENT_HOVER', 'ACCENT_ACTIVE', 'SELECTION'):
                     self.assertGreaterEqual(t.contrast(v[name], v[name + '_FG']), 4.5)
                 split = '#' + ''.join(f'{round(int(accent[i:i+2], 16)*.85+255*.15):02x}' for i in (1,3,5))
-                self.assertGreaterEqual(t.contrast(split, v['FOCUS_SPLIT']), 4.5)
+                self.assertGreaterEqual(t.contrast(split, v['SPLIT_FG']), 4.5)
 
     def test_gtk_focus_is_scoped_and_present_in_both_layers(self):
         for accent in t.ACCENTS.values():
@@ -64,9 +64,9 @@ class FocusTests(unittest.TestCase):
                 self.assertIn('background-color: st-mix(' + accent + ', #181c29, 5%);', css)
                 self.assertIn('rgba(255, 255, 255, 0.6) !important;', css)
                 v = t.tokens(accent)
-                for selector, color in (('.quick-toggle:checked:focus', v['ACCENT_FG']), ('.quick-toggle-menu-button:checked:focus', v['FOCUS_SPLIT'])):
-                    rule = re.search(re.escape(selector) + r'\s*\{([^}]+)\}', css.split('Ashtadala Night managed Quick Settings',1)[1])[1]
-                    self.assertIn('box-shadow: inset 0 0 0 2px ' + color + ' !important;', rule)
+                for selector, color in (('.quick-toggle:checked:focus', v['ACCENT_FG']), ('.quick-toggle-menu-button:checked:focus', v['SPLIT_FG'])):
+                    rules = re.findall(re.escape(selector) + r'\s*\{([^}]+)\}', css.split('Ashtadala Night managed Quick Settings',1)[1])
+                    self.assertIn('box-shadow: inset 0 0 0 2px ' + color + ' !important;', '\n'.join(rules))
 
     def test_shell_without_matching_native_focus_rule_is_unchanged(self):
         _, counts = t.shell_recolor(SHELL_SOURCE, t.ACCENTS['peach'])
