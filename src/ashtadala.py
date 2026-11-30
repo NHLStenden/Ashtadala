@@ -134,10 +134,21 @@ def tokens(accent: str) -> dict[str, str]:
     hover, active = tint(.10), tint(.20)
     split = '#' + ''.join(f'{round(int(accent[i:i + 2], 16) * .85 + 255 * .15):02x}'
                           for i in (1, 3, 5))
-    return dict(PALETTE, ACCENT=accent, ACCENT_FG=fg,
+    # Half-step between PANEL and SURFACE: a floating surface, not a hover fill.
+    return dict(PALETTE, POPUP=oklch(.275, .0405, 270),
+                EDGE_ACTIVE='rgba(255,255,255,0.12)',
+                EDGE_INACTIVE='rgba(255,255,255,0.06)',
+                EDGE_POPUP='rgba(255,255,255,0.09)',
+                CONTROL_NEUTRAL=oklch(.80, .025, 270),
+                TRACK=oklch(.56, .035, 270),
+                ACCENT=accent, ACCENT_FG=fg,
                 ACCENT_HOVER=hover, ACCENT_HOVER_FG=accent_foreground(hover),
                 ACCENT_ACTIVE=active, ACCENT_ACTIVE_FG=accent_foreground(active),
                 SELECTION=selection, SELECTION_FG=accent_foreground(selection),
+                SELECTION_HOVER=accent_shade('red', -.02),
+                SELECTION_ACTIVE=accent_shade('red', -.05),
+                MENU_HOVER=oklch(.365, .047, 270),
+                MENU_ACTIVE=PALETTE['BORDER'],
                 LEVEL=ACCENTS['green'],
                 LEVEL_FG=accent_foreground(ACCENTS['green']),
                 PROGRESS=ACCENTS['green'],

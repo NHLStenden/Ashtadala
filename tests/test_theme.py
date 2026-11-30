@@ -84,7 +84,7 @@ class ColorTests(unittest.TestCase):
             gtk3 = t.expand('gtk3.css', t.tokens(accent))
             self.assertIn('treeview.view:selected:focus,', gtk3)
             self.assertIn('iconview.view:selected:focus,', gtk3)
-            self.assertIn('placessidebar.sidebar row:selected:hover {', gtk3)
+            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover {', gtk3)
             self.assertIn('placessidebar.sidebar row:selected label,', gtk3)
             self.assertIn('placessidebar.sidebar row:selected image {', gtk3)
             self.assertIn('background-color: ' + accent + ';', gtk3)

@@ -69,3 +69,25 @@
 .window-close {background-color: @CLOSE@; color: @DEEP@;}
 .window-close:hover {background-color: @CLOSE_HOVER@; color: @DEEP@;}
 .window-close:active {background-color: @CLOSE_ACTIVE@; color: @DEEP@;}
+
+/* Keep the native popup geometry and shadow. */
+.popup-menu-content {
+  background-color: @POPUP@;
+  border-color: @EDGE_POPUP@;
+}
+
+/* Popup targeting, including keyboard navigation. */
+.popup-menu-item:hover,
+.popup-menu-item:selected,
+.popup-menu-item:checked,
+.popup-sub-menu .popup-menu-item:hover,
+.popup-sub-menu .popup-menu-item:selected,
+.popup-sub-menu .popup-menu-item:checked {
+  background-color: @MENU_HOVER@;
+}
+.popup-menu-item:active,
+.popup-menu-item:active:hover,
+.popup-sub-menu .popup-menu-item:active,
+.popup-sub-menu .popup-menu-item:active:hover {
+  background-color: @MENU_ACTIVE@;
+}

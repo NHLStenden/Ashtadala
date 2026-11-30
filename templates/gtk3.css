@@ -17,7 +17,8 @@
 window.background, dialog.background {background-color: @BG@;}
 headerbar, .titlebar {background-color: @PANEL@;}
 headerbar:backdrop, .titlebar:backdrop {background-color: @BG@;}
-entry, textview text, treeview.view, iconview.view {background-color: @DEEP@;}
+entry, textview text, treeview.view, iconview.view, list, list:backdrop {background-color: @DEEP@;}
+placessidebar.sidebar list, placessidebar.sidebar list:backdrop {background-color: @PANEL@;}
 /* Clear Adwaita's blue gradient on enabled suggested buttons. */
 button.suggested-action:not(.flat):not(.destructive-action):not(:disabled),
 button.default:not(.flat):not(.destructive-action):not(:disabled) {
@@ -47,9 +48,33 @@ row:selected {
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
 }
-/* Sidebar labels and symbolic icons have separate foreground rules. */
-placessidebar.sidebar row:selected,
-placessidebar.sidebar row:selected:hover {
+/* Inset navigation, without changing row height or drag targets. */
+placessidebar.sidebar row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row) {
+  margin: 0 4px;
+  border-radius: 6px;
+}
+/* Keep persistent selection separate from pointer targeting. */
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) {
+  background-color: @SELECTION@;
+  color: @SELECTION_FG@;
+}
+row.activatable:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover,
+placessidebar.sidebar row:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover {
+  background-color: @MENU_HOVER@;
+}
+row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
+row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup,
+placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover {
+  background-color: @SELECTION_HOVER@;
+  color: @SELECTION_FG@;
+}
+row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):active,
+placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):active {
+  background-color: @SELECTION_ACTIVE@;
+  color: @SELECTION_FG@;
+  box-shadow: none;
+}
+row.activatable:selected:not(:disabled):not(:drop(active)):backdrop {
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
 }
@@ -211,3 +236,139 @@ iconview.view:selected:focus:not(:disabled):not(:backdrop) {
 }
 /* The checked switch focus is inset over its colored fill. */
 switch:checked:focus:not(:disabled):not(:backdrop) {outline-color: @ACCENT_FG@;}
+
+/* Clear stock Adwaita titlebar background images. */
+window > headerbar:not(.flat):not(.osd):not(.selection-mode),
+window > .titlebar:not(.flat):not(.osd):not(.selection-mode) {
+  background-image: none;
+}
+/* Floating surfaces. */
+menu, .menu, .context-menu {
+  background-color: @POPUP@;
+  padding: 5px;
+}
+menu menuitem, .menu menuitem, .context-menu menuitem {
+  border-radius: 6px;
+}
+menu menuitem:not(:disabled):not(:backdrop):hover,
+.menu menuitem:not(:disabled):not(:backdrop):hover,
+.context-menu menuitem:not(:disabled):not(:backdrop):hover,
+modelbutton.flat:not(:disabled):not(:backdrop):hover,
+modelbutton.flat:not(:disabled):not(:backdrop):selected,
+.menuitem.button.flat:not(:disabled):not(:backdrop):hover,
+.menuitem.button.flat:not(:disabled):not(:backdrop):selected {
+  background-color: @MENU_HOVER@;
+  color: #eeeeec;
+}
+modelbutton.flat:not(:disabled):not(:backdrop):active,
+.menuitem.button.flat:not(:disabled):not(:backdrop):active {
+  background-color: @MENU_ACTIVE@;
+  color: #eeeeec;
+}
+popover.background:not(.osd):not(.touch-selection):not(.magnifier) {
+  background-color: @POPUP@;
+  border-color: @EDGE_POPUP@;
+}
+
+/* Override compiled Adwaita entry selection colors. */
+entry:not(:disabled) selection,
+entry:not(:disabled) selection:focus,
+textview:not(:disabled) text selection {
+  background-color: @SELECTION@;
+  color: @SELECTION_FG@;
+}
+/* Ordinary raised text buttons; semantic and disabled states stay native. */
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.toggle):not(:checked):not(:disabled):not(:backdrop) {
+  background-image: none;
+  background-color: @SURFACE@;
+  border-color: @EDGE_POPUP@;
+  text-shadow: none;
+}
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.toggle):not(:checked):not(:disabled):not(:backdrop):hover {
+  background-color: @HOVER@;
+}
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.toggle):not(:checked):not(:disabled):not(:backdrop):active {
+  background-color: @PANEL@;
+}
+
+/* Menu buttons stay neutral while their popup is open. */
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop) {
+  background-image: none;
+  background-color: @SURFACE@;
+  border-color: @EDGE_POPUP@;
+  text-shadow: none;
+}
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop):hover {
+  background-color: @MENU_HOVER@;
+}
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop):checked,
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop):active {
+  background-color: @MENU_ACTIVE@;
+}
+
+/* File chooser breadcrumbs and table headers keep their native geometry. */
+filechooser #pathbarbox {
+  background-color: @PANEL@;
+  border-bottom-color: @EDGE_POPUP@;
+}
+filechooser .path-bar button:not(:disabled):not(:backdrop) {
+  background-image: none;
+  background-color: @PANEL@;
+  border-color: @EDGE_POPUP@;
+  text-shadow: none;
+}
+filechooser .path-bar button:disabled {
+  background-image: none;
+  background-color: @BG@;
+  border-color: @EDGE_POPUP@;
+}
+filechooser .path-bar button:not(:disabled):not(:backdrop):checked {
+  background-color: @SURFACE@;
+}
+filechooser .path-bar button:not(:disabled):not(:backdrop):hover {
+  background-color: @MENU_HOVER@;
+}
+filechooser .path-bar button:not(:disabled):not(:backdrop):active {
+  background-color: @MENU_ACTIVE@;
+}
+treeview.view header button:not(:disabled):not(:backdrop) {
+  background-color: @PANEL@;
+  border-color: @EDGE_POPUP@;
+  color: @CONTROL_NEUTRAL@;
+}
+treeview.view header button:not(:disabled):not(:backdrop):hover {
+  background-color: @MENU_HOVER@;
+  color: #eeeeec;
+}
+treeview.view header button:not(:disabled):not(:backdrop):active {
+  background-color: @MENU_ACTIVE@;
+  color: #eeeeec;
+}
+
+/* A dark inset edge separates the thumb from both track colors. */
+scale:not(.color):not(:disabled) trough {
+  background-image: none;
+  background-color: @TRACK@;
+}
+scale:not(.color):not(:disabled) slider {
+  background-image: none;
+  background-color: @CONTROL_NEUTRAL@;
+  border-color: @DEEP@;
+  box-shadow: inset 0 0 0 1px @DEEP@;
+}
+scale:not(.color):not(:disabled) slider:hover {background-color: #ffffff;}
+scale:not(.color):not(:disabled) slider:active {background-color: @CONTROL_NEUTRAL@;}
+switch:not(:checked):not(:disabled) {
+  background-image: none;
+  background-color: @SURFACE@;
+  border-color: @EDGE_POPUP@;
+}
+switch:not(:disabled) slider {
+  background-image: none;
+  background-color: @CONTROL_NEUTRAL@;
+  border-color: @BG@;
+}
+switch:checked:not(:disabled) slider {
+  background-color: @ACCENT_FG@;
+  border-color: @ACCENT@;
+}

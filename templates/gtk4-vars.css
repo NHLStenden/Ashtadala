@@ -106,15 +106,30 @@ label link:active:not(:disabled), button.link:active:not(:disabled) {color: @LIN
   color: @SELECTION_FG@;
 }
 
-.navigation-sidebar > row:selected:not(:disabled):hover,
-.navigation-sidebar > child:selected:not(:disabled):hover,
-.navigation-sidebar > flowboxchild:selected:not(:disabled):hover {
-  background-color: color-mix(in srgb, @SELECTION@ 92%, white);
-}
-.navigation-sidebar > row:selected:not(:disabled):active,
-.navigation-sidebar > child:selected:not(:disabled):active,
-.navigation-sidebar > flowboxchild:selected:not(:disabled):active {
-  background-color: color-mix(in srgb, @SELECTION@ 90%, black);
+@media (prefers-contrast: no-preference) {
+  .navigation-sidebar > row.activatable:not(:selected):not(:disabled):not(:drop(active)):hover,
+  .navigation-sidebar > child:not(:selected):not(:disabled):not(:drop(active)):hover,
+  .navigation-sidebar > flowboxchild:not(:selected):not(:disabled):not(:drop(active)):hover {
+    background-color: @MENU_HOVER@;
+  }
+  .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):hover,
+  .navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):hover,
+  .navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):hover {
+    background-color: @SELECTION_HOVER@;
+  }
+  .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):active,
+  .navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):active,
+  .navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):active {
+    background-color: @SELECTION_ACTIVE@;
+  }
+  /* Menu selection is transient keyboard/pointer targeting. */
+  popover.menu modelbutton:not(:disabled):hover,
+  popover.menu modelbutton:not(:disabled):selected {
+    background-color: @MENU_HOVER@;
+  }
+  popover.menu modelbutton:not(:disabled):active {
+    background-color: @MENU_ACTIVE@;
+  }
 }
 
 entry:not(:disabled) text selection,
@@ -261,5 +276,18 @@ windowcontrols > button.close:not(:disabled):active > image {
   .navigation-sidebar > child:selected:focus:focus-visible:not(:disabled):not(:backdrop),
   .navigation-sidebar > flowboxchild:selected:focus:focus-visible:not(:disabled):not(:backdrop) {
     outline-color: @SELECTION_FG@;
+  }
+}
+
+/* Normal-contrast floating surfaces and CSD outlines. */
+@media (prefers-contrast: no-preference) {
+  popover:not(.osd):not(.touch-selection):not(.magnifier) {
+    --popover-bg-color: @POPUP@;
+  }
+  window.csd:not(.solid-csd):not(.ssd):not(.ssd-frame):not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) {
+    outline-color: @EDGE_ACTIVE@;
+  }
+  window.csd:not(.solid-csd):not(.ssd):not(.ssd-frame):not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right):backdrop {
+    outline-color: @EDGE_INACTIVE@;
   }
 }

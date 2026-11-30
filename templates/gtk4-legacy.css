@@ -52,3 +52,11 @@
   notebook > header.left > tabs > tab:checked:not(:disabled) {box-shadow: inset -4px 0 @TAB@;}
   notebook > header.right > tabs > tab:checked:not(:disabled) {box-shadow: inset 4px 0 @TAB@;}
 }
+
+/* Stock GTK4 menu body and arrow fallback. */
+@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) {
+  popover.menu:not(.osd):not(.touch-selection):not(.magnifier) > contents,
+  popover.menu:not(.osd):not(.touch-selection):not(.magnifier) > arrow {
+    background-color: @POPUP@;
+  }
+}

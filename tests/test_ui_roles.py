@@ -33,8 +33,8 @@ class WidgetRoleTests(unittest.TestCase):
         self.assertIn('tabbar tabbox:not(.single-tab) tab:selected', css)
         self.assertIn('entry:not(:disabled) text selection', css)
         self.assertIn('.navigation-sidebar > flowboxchild:selected:not(:disabled)', css)
-        self.assertIn('color-mix(in srgb, #ee8dac 92%, white)', css)
-        self.assertIn('color-mix(in srgb, #ee8dac 90%, black)', css)
+        self.assertIn('background-color: ' + t.tokens('#fb996c')['SELECTION_HOVER'] + ';', css)
+        self.assertIn('background-color: ' + t.tokens('#fb996c')['SELECTION_ACTIVE'] + ';', css)
         self.assertIn('--accent-fg-color: #13161e;', css)
 
     def test_stock_gtk4_surface_fallbacks_are_not_in_libadwaita_user_overlay(self):
