@@ -47,6 +47,11 @@ selection {
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
 }
+/* Drag selection uses the same fixed rose as item selection. */
+rubberband, .rubberband {
+  border: 1px solid @SELECTION@;
+  background-color: alpha(@SELECTION@, 0.20);
+}
 /* Blue selection surfaces with a rose edge. Legacy cell renderers use rose ink. */
 treeview.view:selected,
 treeview.view:selected:focus,
@@ -91,54 +96,25 @@ treeview.view:selected:backdrop,
 iconview.view:selected:backdrop {
   background-color: @ITEM_SELECTION_BACKDROP@;
 }
-/* Keep row contents 8px inside the blue surface, including when unselected.
- * GTK3 list rows normally have only 2px padding. Preserve native sidebar
- * and bookmark drag geometry. */
-list:not(.navigation-sidebar) > row:dir(ltr) {padding-left: 16px;}
-list:not(.navigation-sidebar) > row:dir(rtl) {padding-right: 16px;}
-placessidebar list:not(.navigation-sidebar) > row:dir(ltr) {padding-left: 0;}
-placessidebar list:not(.navigation-sidebar) > row:dir(rtl) {padding-right: 0;}
-placessidebar list:not(.navigation-sidebar) > row.sidebar-placeholder-row:dir(ltr) {padding-left: 8px;}
-placessidebar list:not(.navigation-sidebar) > row.sidebar-placeholder-row:dir(rtl) {padding-right: 8px;}
-stacksidebar list:not(.navigation-sidebar) > row:dir(ltr) {padding-left: 4px;}
-stacksidebar list:not(.navigation-sidebar) > row:dir(rtl) {padding-right: 4px;}
-
-/* Separate rose capsule and rounded blue fill, painted inside the existing row. */
+/* Compact lists keep their native padding and use rose selection ink.
+ * Navigation has its own persistent selection treatment below. */
 row:selected:not(:disabled):not(:drop(active)) {
-  background-color: transparent;
-  background-image: @ITEM_SELECTION_IMAGE@;
-  color: @theme_text_color;
-  background-size: 3px 60%, 3px 3px, 3px 3px,
-                   calc(100% - 14px) 100%, 7px calc(100% - 12px), 12px 12px, 12px 12px;
-  background-position: 1px 50%, 1px 20%, 1px 80%, right center,
-                       8px center, 8px top, 8px bottom;
-  background-repeat: no-repeat;
-  background-origin: border-box;
-  background-clip: border-box;
-  border-radius: 6px;
+  background-color: @ITEM_SELECTION@;
+  background-image: none;
+  color: @SELECTION@;
   box-shadow: none;
-}
-row:selected:not(:disabled):not(:drop(active)):dir(rtl) {
-  background-position: calc(100% - 1px) 50%, calc(100% - 1px) 20%,
-                       calc(100% - 1px) 80%, left center,
-                       calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
 }
 row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
 row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
 row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup {
-  background-color: transparent;
-  background-image: @ITEM_SELECTION_HOVER_IMAGE@;
-  color: @theme_text_color;
+  background-color: @ITEM_SELECTION_HOVER@;
 }
 row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
 row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):active {
-  background-color: transparent;
-  background-image: @ITEM_SELECTION_ACTIVE_IMAGE@;
-  color: @theme_text_color;
+  background-color: @ITEM_SELECTION_ACTIVE@;
 }
 row:selected:not(:disabled):not(:drop(active)):backdrop {
-  background-color: transparent;
-  background-image: @ITEM_SELECTION_BACKDROP_IMAGE@;
+  background-color: @ITEM_SELECTION_BACKDROP@;
 }
 
 /* Inset navigation, without changing row height or drag targets. */
@@ -958,42 +934,4 @@ treeview.view.trough:selected:focus:not(:disabled) {
   background-color: @BORDER@;
   border-color: @BORDER@;
   box-shadow: none;
-}
-
-/* Keep keyboard focus visible, but stroke only the raised
- * selection surface. The capsule and its transparent gutter stay separate. */
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop) {
-  outline-style: none;
-  background-image: @ITEM_SELECTION_FOCUS_IMAGE@;
-  background-size: calc(100% - 20px) calc(100% - 4px),
-                   5px calc(100% - 12px), 5px calc(100% - 12px),
-                   8px 8px, 8px 8px, 8px 8px, 8px 8px,
-                   3px 60%, 3px 3px, 3px 3px,
-                   calc(100% - 14px) 100%, 7px calc(100% - 12px), 12px 12px, 12px 12px;
-  background-position: 14px center, 10px center, calc(100% - 2px) center,
-                       10px 2px, 10px calc(100% - 2px),
-                       calc(100% - 2px) 2px, calc(100% - 2px) calc(100% - 2px),
-                       1px 50%, 1px 20%, 1px 80%, right center,
-                       8px center, 8px top, 8px bottom;
-}
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):dir(rtl) {
-  background-position: calc(100% - 14px) center, calc(100% - 10px) center, 2px center,
-                       calc(100% - 10px) 2px, calc(100% - 10px) calc(100% - 2px),
-                       2px 2px, 2px calc(100% - 2px),
-                       calc(100% - 1px) 50%, calc(100% - 1px) 20%, calc(100% - 1px) 80%, left center,
-                       calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
-}
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):hover,
-list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop).has-open-popup {
-  background-image: @ITEM_SELECTION_HOVER_FOCUS_IMAGE@;
-}
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):active,
-list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):active {
-  background-image: @ITEM_SELECTION_ACTIVE_FOCUS_IMAGE@;
-}
-placessidebar list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop),
-stacksidebar list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop) {
-  background-image: none;
-  outline-style: solid;
-  outline-color: @SELECTION_FG@;
 }

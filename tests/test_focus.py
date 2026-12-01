@@ -1,7 +1,7 @@
 """Fixed cyan focus, independent of accent and existing semantic roles."""
 import re
 import unittest
-from test_theme import t, SHELL_SOURCE
+from support import t, SHELL_SOURCE
 
 NATIVE_RING = 'box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.2) !important;'
 FOCUS_SOURCE = SHELL_SOURCE + '\n' + '\n'.join([
@@ -52,12 +52,11 @@ class FocusTests(unittest.TestCase):
                     self.assertNotIn('background-color:', block.split('/* Compatibility colors')[0])
 
     def test_selected_list_focus_strokes_only_the_blue_surface(self):
-        from test_refinement import declarations
+        from support import declarations
         for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
             v = t.tokens(accent)
             for css in (t.gtk4_override(accent), t.gtk4_theme(accent)):
-                for node in ('listview:not(.navigation-sidebar) > row',
-                             'list:not(.navigation-sidebar) > row'):
+                for node in ('.nautilus-list-view columnview > listview > row',):
                     selected = node + ':selected:not(:disabled):not(:drop(active))'
                     focused = selected + ':focus:focus-visible:not(:backdrop)'
                     normal = '\n'.join(declarations(css, selected))
@@ -81,7 +80,8 @@ class FocusTests(unittest.TestCase):
                     self.assertIn('background-image: ' + t.item_selection_focus_image(
                         v['ITEM_SELECTION_HOVER'], v['SELECTION'], v['FOCUS']) + ';', '\n'.join(declarations(css, popup)))
                     self.assertNotRegex(body, r'(?:margin|padding|min-height|border-width):')
-                for node in ('.navigation-sidebar > row', 'gridview:not(.navigation-sidebar) > child',
+                for node in ('listview:not(.navigation-sidebar) > row', 'list:not(.navigation-sidebar) > row',
+                             '.navigation-sidebar > row', 'gridview:not(.navigation-sidebar) > child',
                              'flowbox:not(.navigation-sidebar) > flowboxchild'):
                     for suffix in (':selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop)',
                                    ':selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active))'):

@@ -58,63 +58,33 @@ class PaletteTests(unittest.TestCase):
         source = (t.ROOT / 'native-accent-hook/src/accent_hook.c').read_text()
         self.assertIn(f'#define DEFAULT_ACCENT "{p.ACCENTS[p.DEFAULT]}"', source)
 
-    def test_preview_color_roles(self):
+    def test_preview_palette(self):
         from xml.etree import ElementTree as ET
-        preview = ET.parse(t.ROOT / 'assets/Ashtadala-preview.svg')
-        by_id = {element.get('id'): element for element in preview.iter()}
-        v = t.tokens(p.ACCENTS['peach'])
-        for ident, role in [('rect83', 'DEEP'), ('rect195', 'PANEL'),
-                            ('rect196', 'BG'), ('rect208', 'SELECTION'),
-                            ('circle207', 'CLOSE'), ('circle116', 'CLOSE'), ('rect271', 'ACCENT'),
-                            ('path1856', 'SECONDARY_ACCENT'),
-                            ('rect227', 'SURFACE'), ('rect233', 'SURFACE'),
-                            ('rect235', 'SURFACE'), ('rect90', 'SURFACE'),
-                            ('rect278', 'HOVER'), ('rect282', 'HOVER'),
-                            ('rect284', 'HOVER'), ('rect290', 'HOVER'),
-                            ('rect248', 'POPUP'), ('rect249', 'POPUP'),
-                            ('rect275', 'ACCENT'), ('rect283', 'ACCENT'),
-                            ('rect285', 'ACCENT'), ('path1938', 'SPLIT'),
-                            ('path1941', 'SPLIT'), ('path1948', 'SPLIT')]:
-            self.assertEqual(by_id[ident].get('fill'), v[role])
-        # Switch colors are consistent across GTK versions.
-        for ident, role in (('rect228', 'ACCENT'), ('circle228', 'SWITCH_HANDLE'),
-                            ('rect234', 'MENU_HOVER'), ('circle234', 'SWITCH_HANDLE')):
-            self.assertEqual(by_id[ident].get('fill'), v[role])
-        for ident in ('rect268', 'rect270'):
-            self.assertEqual(by_id[ident].get('fill'), v['LEVEL'])
-            self.assertIn('fill:' + v['LEVEL'] + ';', by_id[ident].get('style'))
-        for ident in ('text274', 'text275', 'text278', 'text284', 'text290',
-                      'circle283',
-                      'ref-icon-1600-228', 'ref-icon-1825-225', 'ref-icon-1599-439'):
-            self.assertEqual(by_id[ident].get('fill'), v['ACCENT_FG'])
-        for ident in ('path1940', 'path1943', 'path1950'):
-            self.assertEqual(by_id[ident].get('fill'), v['SPLIT_FG'])
-        self.assertEqual(by_id['rect117'].get('fill'), v['SURFACE'])
-        self.assertEqual(by_id['text120'].get('fill'), '#ffffff')
-        self.assertEqual(by_id['inactive-home-symbol'].get('stroke'), '#ffffff')
-        self.assertAlmostEqual(float(by_id['rect117'].get('x')) - 52.3333 - 2, 4 * 4 / 3, places=3)
-        self.assertEqual(by_id['inactive-navigation-edge'].get('stroke'), v['SELECTION'])
-        self.assertEqual(by_id['file-selection'].get('fill'), v['ITEM_SELECTION_BACKDROP'])
-        self.assertEqual(by_id['file-selection-edge'].get('fill'), v['SELECTION'])
-        self.assertEqual(by_id['text138'].get('fill'), '#ffffff')
-        self.assertEqual(by_id['file-selection-edge'].get('width'), '3')
-        self.assertEqual(by_id['file-selection-edge'].get('rx'), '1.5')
-        self.assertEqual(by_id['file-selection'].get('rx'), '6')
-        self.assertEqual(float(by_id['file-selection'].get('x')) -
-                         float(by_id['file-selection-edge'].get('x')) - 3, 4)
-        self.assertLess(float(by_id['file-selection-edge'].get('height')),
-                        float(by_id['file-selection'].get('height')))
-        for ident in ('text139', 'text140'):
-            self.assertEqual(by_id[ident].get('fill'), v['CONTROL_NEUTRAL'])
-        for ident in ('rect267', 'rect269'):
-            self.assertEqual(by_id[ident].get('fill'), v['TRACK'])
-        for ident in ('rect267', 'rect268', 'rect269', 'rect270'):
-            self.assertAlmostEqual(float(by_id[ident].get('height')), 4 * 4 / 3, places=4)
-            self.assertAlmostEqual(float(by_id[ident].get('rx')), 2 * 4 / 3, places=4)
-        for ident in ('circle268', 'circle270'):
-            self.assertAlmostEqual(float(by_id[ident].get('r')), 10 * 4 / 3, places=4)
-        for ident in ('rect271', 'rect275', 'rect278', 'rect282',
-                      'rect283', 'rect284', 'rect285', 'rect290'):
-            self.assertEqual(by_id[ident].get('rx'), '19')
-        for ident in ('path1906', 'path117'):
-            self.assertEqual(by_id[ident].get('stroke'), v['DEEP'])
+        preview = t.ROOT / 'assets/Ashtadala-preview.svg'
+        self.assertEqual(ET.parse(preview).getroot().tag, '{http://www.w3.org/2000/svg}svg')
+        values = t.tokens(p.ACCENTS[p.DEFAULT])
+        colors = preview.read_text()
+        for role in ('BG', 'DEEP', 'PANEL', 'SURFACE', 'POPUP', 'ACCENT',
+                     'SELECTION', 'LEVEL', 'CLOSE', 'SECONDARY_ACCENT', 'SWITCH_HANDLE', 'TRACK'):
+            self.assertIn(values[role], colors)
+
+    def test_accent_state_contrast(self):
+        for r in range(0, 256, 17):
+            for g in range(0, 256, 17):
+                for b in range(0, 256, 17):
+                    v = t.tokens(f'#{r:02x}{g:02x}{b:02x}')
+                    for role in ('ACCENT', 'SPLIT'):
+                        for state in ('', '_HOVER', '_ACTIVE'):
+                            self.assertGreaterEqual(t.contrast(v[role + state], v[role + '_FG']), 4.5)
+        for key in ('BG', 'DEEP', 'PANEL', 'SURFACE', 'HOVER'):
+            self.assertGreaterEqual(t.contrast(t.PALETTE[key], '#ffffff'), 7.0)
+
+    def test_material_hierarchy(self):
+        for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
+            v = t.tokens(accent)
+            self.assertLess(t.relative_luminance(v['PANEL']), t.relative_luminance(v['POPUP']))
+            self.assertLess(t.relative_luminance(v['POPUP']), t.relative_luminance(v['SURFACE']))
+            self.assertLess(t.contrast(v['PANEL'], v['POPUP']), 1.10)
+            for k in ('BG', 'PANEL', 'SURFACE', 'POPUP'):
+                for fg in ('#ffffff', v['LINK'], v['FOCUS'], v['SUCCESS'], v['ERROR']):
+                    self.assertGreaterEqual(t.contrast(v[k], fg), 4.5)

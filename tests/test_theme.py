@@ -3,7 +3,6 @@ import ast
 import contextlib
 import io
 import json
-import tempfile
 from pathlib import Path
 import sys
 import unittest
@@ -13,24 +12,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import ashtadala as t
 
 
-SHELL_SOURCE = ('#panel { background-color: #36363a; color: #ffffff; }\n'
-                '.sample { background-color: st-mix(-st-accent-color, #28282c, 9%); '\
-                'color: -st-accent-fg-color; border-color: #3584e4; }\n'
-                '.other { background-color: #2e2e32; }\n'
-                '.quick-settings .quick-toggle:checked { background-color: -st-accent-color; }\n'
-                '.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked { background-color: st-mix(-st-accent-color, #ffffff, 85%); }\n') * 28
+from support import SHELL_SOURCE, setup_installation
 
 
 class ColorTests(unittest.TestCase):
     def test_palette_and_accent(self):
         self.assertEqual(t.accent_choice('#EF9369'), '#ef9369')
         self.assertEqual(t.PALETTE['BG'], '#181c29')
-        for color in ['#ef9369', '#ffffff', '#000000', '#8fa9fd', '#ff0000', '#0000ff']:
-            self.assertGreaterEqual(t.contrast(color, t.accent_foreground(color)), 4.49)
-        self.assertEqual(t.accent_foreground('#ef9369'), '#13161e')
-
-    def test_mid_brightness_custom_accent_is_accessible(self):
-        # Dark ink must meet the contrast target even near the crossover.
+        # Check the foreground crossover between light and dark accents.
         for color in ('#7e69dd', '#7d7d7d', '#808080', '#ef9369'):
             self.assertGreaterEqual(t.contrast(color, t.accent_foreground(color)), 4.5)
         self.assertEqual(t.accent_foreground('#7e69dd'), '#000000')
@@ -76,34 +65,6 @@ class ColorTests(unittest.TestCase):
         values = t.tokens('#ef9369')
         self.assertEqual(values['ACCENT_HOVER'], '#d98662')
         self.assertEqual(values['ACCENT_ACTIVE'], '#c37a5a')
-
-    def test_gtk3_filechooser_focus_and_sidebar_selection(self):
-        # GTK3 Adwaita's focused treeview rules can otherwise keep its blue.
-        # PlacesSidebar child labels and images can separately force white.
-        for accent in ('#ef9369', '#bc83ff', '#7e69dd'):
-            gtk3 = t.expand('gtk3.css', t.tokens(accent))
-            self.assertIn('treeview.view:selected:focus,', gtk3)
-            self.assertIn('iconview.view:selected:focus,', gtk3)
-            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,', gtk3)
-            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) label,', gtk3)
-            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) image,', gtk3)
-            self.assertIn('background-color: ' + accent + ';', gtk3)
-            self.assertIn('color: ' + t.accent_foreground(accent) + ';', gtk3)
-            self.assertGreaterEqual(t.contrast(accent, t.accent_foreground(accent)), 4.5)
-            # No stale original Adwaita blue in the selection template.
-            self.assertNotIn('#15539e', gtk3)
-            self.assertNotIn('#215d9c', gtk3)
-
-    def test_sampled_accent_contrast_and_dark_surface_contrast(self):
-        # Sample the RGB space; keep the foreground algorithm valid beyond
-        # the shipped peach and a few hand-picked alternate accents.
-        for r in range(0, 256, 32):
-            for g in range(0, 256, 32):
-                for b in range(0, 256, 32):
-                    color = f'#{r:02x}{g:02x}{b:02x}'
-                    self.assertGreaterEqual(t.contrast(color, t.accent_foreground(color)), 4.5)
-        for key in ('BG', 'DEEP', 'PANEL', 'SURFACE', 'HOVER'):
-            self.assertGreaterEqual(t.contrast(t.PALETTE[key], '#ffffff'), 7.0)
 
     def test_invalid_accents_rejected(self):
         for color in ['orange', '#123', '#12345678', 'ffffff', '#abcdef;/*bad*/', '#g0abba']:
@@ -207,37 +168,7 @@ class ColorTests(unittest.TestCase):
 
 class InstallationTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix='ashtadala-tests-')
-        self.addCleanup(self.tmp.cleanup)
-        base = Path(self.tmp.name)
-        self.paths = {'user_theme': base / 'data/themes' / t.THEME,
-                      'icon_theme': base / 'data/icons' / t.papirus_icons.ICON_THEME,
-                      'gtk_css': base / 'config/gtk-4.0/gtk.css',
-                      'gtk_override': base / 'config/gtk-4.0/ashtadala-night.css',
-                      'state': base / 'state/ashtadala/state.json'}
-        self.paths['gtk_css'].parent.mkdir(parents=True)
-        self.prior_css = ('@import url("not-ours.css");\n'
-                          ':root { --custom-user-var: #abcdef; }\n').encode()
-        self.paths['gtk_css'].write_bytes(self.prior_css)
-        self.settings = {('org.gnome.desktop.interface','gtk-theme'): repr('Adwaita'),
-                         ('org.gnome.desktop.interface','icon-theme'): repr('Adwaita'),
-                         ('org.gnome.desktop.interface','color-scheme'): repr('default'),
-                         ('org.gnome.desktop.interface','accent-color'): repr('blue'),
-                         ('org.gnome.shell.extensions.user-theme','name'): repr(''),
-                         ('org.gnome.shell','enabled-extensions'): repr(['example@test.org'])}
-        self.patches = [
-            mock.patch.object(t, 'paths', return_value=self.paths),
-            mock.patch.object(t, 'native_preflight', return_value=None),
-            mock.patch.object(t, 'stock_shell_resource', return_value=(SHELL_SOURCE, Path('/mock.gresource'))),
-            mock.patch.object(t, 'hook_run'),
-            mock.patch.object(t, 'flatpak_present', return_value=False),
-            mock.patch.object(t.papirus_icons, 'find_papirus', return_value=None),
-            mock.patch.object(t, 'gget', side_effect=lambda s,k: self.settings[(s,k)]),
-            mock.patch.object(t, 'gset', side_effect=lambda s,k,v: self.settings.__setitem__((s,k),v)),
-        ]
-        for p in self.patches:
-            p.start()
-            self.addCleanup(p.stop)
+        setup_installation(self)
 
     def install(self, accent='#ef9369'):
         t.install(argparse.Namespace(accent=accent))

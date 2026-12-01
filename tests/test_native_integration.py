@@ -9,7 +9,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import ashtadala as t
 from ashtadala_colors import ACCENTS, resolve
-from test_theme import SHELL_SOURCE
+from support import SHELL_SOURCE
 
 
 class NativeAccentTests(unittest.TestCase):

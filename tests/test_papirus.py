@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import papirus_icons as pi
 import ashtadala as t
-from test_theme import InstallationTests
+from support import setup_installation
 
 
 NORMAL = '<svg><path fill="#5294e2"/><path fill="#7aaff5"/><path fill="#ffffff"/><path fill="url(#5294e2)"/></svg>'
@@ -83,7 +83,7 @@ class GeneratorTests(unittest.TestCase):
 
 class IntegrationTests(unittest.TestCase):
     def setUp(self):
-        InstallationTests.setUp(self)
+        setup_installation(self)
         self.papirus_base = fake_papirus(Path(self.tmp.name))
         self.settings[('org.gnome.desktop.interface','icon-theme')] = "'Papirus-Dark'"
         self.find_papirus = mock.patch.object(pi, 'find_papirus', return_value=('Papirus-Dark', self.papirus_base))

@@ -92,6 +92,12 @@ stacksidebar list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:dr
   color: @SELECTION_FG@;
 }
 
+/* Drag selection uses the same fixed rose as item selection. */
+rubberband {
+  border: 1px solid @SELECTION@;
+  background-color: color-mix(in srgb, @SELECTION@ 20%, transparent);
+}
+
 /* Blue selection surfaces with a rose edge. Legacy cell renderers use rose ink. */
 gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)),
 flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)),
@@ -150,9 +156,46 @@ flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:dro
   padding-right: 8px;
 }
 
-/* Separate rose capsule and rounded blue fill, painted inside the existing row. */
+/* Compact lists have no guaranteed marker gutter. Use rose ink on a full
+ * blue surface, keeping native padding and the native keyboard focus ring. */
 listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)),
 list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) {
+  background-color: @ITEM_SELECTION@;
+  background-image: none;
+  color: @SELECTION@;
+  box-shadow: none;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop).has-open-popup,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop).has-open-popup {
+  background-color: @ITEM_SELECTION_HOVER@;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
+  background-color: @ITEM_SELECTION_ACTIVE@;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):backdrop,
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):backdrop {
+  background-color: @ITEM_SELECTION_BACKDROP@;
+}
+
+/* The application chooser is framed and has only 2px native row padding.
+ * Inset every row equally; section headers and vertical density stay native. */
+appchooser listview > row {
+  margin-left: 4px;
+  margin-right: 4px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 6px;
+}
+
+/* Files: separate marker and rounded blue surface in the reserved gutter. */
+.nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)) {
   background-color: transparent;
   background-image: @ITEM_SELECTION_IMAGE@;
   color: var(--view-fg-color, #ffffff);
@@ -166,30 +209,23 @@ list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) {
   border-radius: 6px;
   box-shadow: none;
 }
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):dir(rtl),
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):dir(rtl) {
+.nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):dir(rtl) {
   background-position: calc(100% - 1px) 50%, calc(100% - 1px) 20%,
                        calc(100% - 1px) 80%, left center,
                        calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
 }
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
-listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
-list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
-listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop).has-open-popup,
-list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop).has-open-popup {
+.nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+.nautilus-list-view columnview > listview > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+.nautilus-list-view columnview > listview > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop).has-open-popup {
   background-color: transparent;
   background-image: @ITEM_SELECTION_HOVER_IMAGE@;
 }
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
-listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
-list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
+.nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+.nautilus-list-view columnview > listview > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
   background-color: transparent;
   background-image: @ITEM_SELECTION_ACTIVE_IMAGE@;
 }
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):backdrop,
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):backdrop {
+.nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):backdrop {
   background-color: transparent;
   background-image: @ITEM_SELECTION_BACKDROP_IMAGE@;
 }
@@ -680,8 +716,7 @@ windowcontrols > button.close:not(:disabled):not(:hover):not(:active):not(:focus
   }
   /* Keep keyboard focus visible, but stroke only the raised
    * selection surface. The capsule and its transparent gutter stay separate. */
-  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
-  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop) {
+  .nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop) {
     outline-style: none;
     background-image: @ITEM_SELECTION_FOCUS_IMAGE@;
     background-size: calc(100% - 20px) calc(100% - 4px),
@@ -695,24 +730,19 @@ windowcontrols > button.close:not(:disabled):not(:hover):not(:active):not(:focus
                          1px 50%, 1px 20%, 1px 80%, right center,
                          8px center, 8px top, 8px bottom;
   }
-  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):dir(rtl),
-  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):dir(rtl) {
+  .nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):dir(rtl) {
     background-position: calc(100% - 14px) center, calc(100% - 10px) center, 2px center,
                          calc(100% - 10px) 2px, calc(100% - 10px) calc(100% - 2px),
                          2px 2px, 2px calc(100% - 2px),
                          calc(100% - 1px) 50%, calc(100% - 1px) 20%, calc(100% - 1px) 80%, left center,
                          calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
   }
-  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):hover,
-  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):hover,
-  listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop).has-open-popup,
-  list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop).has-open-popup {
+  .nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):hover,
+  .nautilus-list-view columnview > listview > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop).has-open-popup {
     background-image: @ITEM_SELECTION_HOVER_FOCUS_IMAGE@;
   }
-  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active,
-  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active,
-  listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active,
-  list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active {
+  .nautilus-list-view columnview > listview > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active,
+  .nautilus-list-view columnview > listview > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active {
     background-image: @ITEM_SELECTION_ACTIVE_FOCUS_IMAGE@;
   }
   stacksidebar list:not(.navigation-sidebar) > row:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)) {
