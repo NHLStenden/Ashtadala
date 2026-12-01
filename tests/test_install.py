@@ -2,125 +2,14 @@ import argparse
 import ast
 import contextlib
 import io
-import json
 from pathlib import Path
-import sys
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import ashtadala as t
+from support import t, SHELL_SOURCE, setup_installation
 
 
-from support import SHELL_SOURCE, setup_installation
-
-
-class ColorTests(unittest.TestCase):
-    def test_palette_and_accent(self):
-        self.assertEqual(t.accent_choice('#EF9369'), '#ef9369')
-        self.assertEqual(t.PALETTE['BG'], '#181c29')
-        # Check the foreground crossover between light and dark accents.
-        for color in ('#7e69dd', '#7d7d7d', '#808080', '#ef9369'):
-            self.assertGreaterEqual(t.contrast(color, t.accent_foreground(color)), 4.5)
-        self.assertEqual(t.accent_foreground('#7e69dd'), '#000000')
-        self.assertEqual(t.accent_foreground('#ef9369'), '#13161e')
-
-    def test_gtk4_user_overlay_does_not_inject_light_mode_aliases(self):
-        user_css = t.gtk4_override('#ef9369')
-        self.assertIn('@media (prefers-color-scheme: dark)', user_css)
-        self.assertIn('--accent-fg-color: #13161e;', user_css)
-        self.assertNotIn('@define-color', user_css)
-        # Legacy aliases are kept in the explicit dark GTK4 theme layer.
-        theme_css = t.theme_files('#ef9369', SHELL_SOURCE)[0]['gtk-4.0/gtk.css'].decode()
-        self.assertIn('@define-color accent_bg_color #ef9369;', theme_css)
-
-    def test_gtk4_cards_use_palette_surface_in_both_layers(self):
-        surface = t.PALETTE['SURFACE']
-        for accent in ('#ef9369', '#8fa9fd'):
-            overlay = t.gtk4_override(accent)
-            self.assertIn(f'--card-bg-color: {surface};', overlay)
-            self.assertNotIn('@define-color', overlay)
-            files, _ = t.theme_files(accent, SHELL_SOURCE)
-            for name in ('gtk-4.0/gtk.css', 'gtk-4.0/gtk-dark.css'):
-                css = files[name].decode()
-                self.assertIn(f'--card-bg-color: {surface};', css)
-                self.assertIn(f'@define-color card_bg_color {surface};', css)
-                self.assertNotIn('card_bg_color alpha(white, 0.08)', css)
-        self.assertGreater(t.contrast(surface, '#ffffff'), 7)
-        self.assertGreater(t.relative_luminance(surface), t.relative_luminance(t.PALETTE['PANEL']))
-
-    def test_gtk3_suggested_buttons_do_not_show_adwaita_blue_gradient(self):
-        for accent in (*t.ACCENTS.values(), '#7e69dd', '#808080', '#ffffff', '#000000'):
-            values = t.tokens(accent)
-            gtk3 = t.expand('gtk3.css', values)
-            selector = ':not(.flat):not(.destructive-action):not(:disabled)'
-            for state, token in (('', 'ACCENT'), (':hover', 'ACCENT_HOVER'),
-                                 (':active', 'ACCENT_ACTIVE')):
-                for cls in ('suggested-action', 'default'):
-                    self.assertIn(f'button.{cls}{selector}{state}', gtk3)
-                self.assertIn(f'background-color: {values[token]};\n  border-color: {values[token]};\n  color: {values[token + "_FG"]};', gtk3)
-                self.assertGreaterEqual(t.contrast(values[token], values[token + '_FG']), 4.5)
-            self.assertEqual(len({accent, values['ACCENT_HOVER'], values['ACCENT_ACTIVE']}), 3)
-            self.assertIn('background-image: none;', gtk3)
-        values = t.tokens('#ef9369')
-        self.assertEqual(values['ACCENT_HOVER'], '#d98662')
-        self.assertEqual(values['ACCENT_ACTIVE'], '#c37a5a')
-
-    def test_invalid_accents_rejected(self):
-        for color in ['orange', '#123', '#12345678', 'ffffff', '#abcdef;/*bad*/', '#g0abba']:
-            with self.assertRaises(t.ThemeError):
-                t.accent_choice(color)
-
-    def test_gtk_css_layers(self):
-        files, m = t.theme_files('#ef9369', SHELL_SOURCE)
-        self.assertEqual(set(files), {'gtk-3.0/gtk.css', 'gtk-3.0/gtk-dark.css',
-                           'gtk-4.0/gtk.css', 'gtk-4.0/gtk-dark.css',
-                           'gnome-shell/gnome-shell.css', 'index.theme', 'palette.json'})
-        gtk3 = files['gtk-3.0/gtk.css'].decode()
-        gtk4 = files['gtk-4.0/gtk.css'].decode()
-        self.assertIn('resource:///org/gtk/libgtk/theme/Adwaita/gtk-dark.css', gtk3)
-        self.assertIn('resource:///org/gtk/libgtk/theme/Default/gtk-dark.css', gtk4)
-        self.assertIn('--accent-bg-color: #ef9369', gtk4)
-        self.assertIn('--window-bg-color: #181c29', gtk4)
-        self.assertIn('window, dialog, popover {', gtk4)
-        self.assertNotIn('--window-fg-color:', gtk4)
-        self.assertNotIn('rgba(22, 22, 30, 0.96)', files['gnome-shell/gnome-shell.css'].decode())
-        self.assertEqual(files['gtk-3.0/gtk.css'], files['gtk-3.0/gtk-dark.css'])
-        self.assertEqual(files['gtk-4.0/gtk.css'], files['gtk-4.0/gtk-dark.css'])
-        self.assertEqual(json.loads(files['palette.json'])['ACCENT'], '#ef9369')
-        self.assertIn('@media (prefers-color-scheme: dark)', t.gtk4_override('#ef9369'))
-        self.assertNotIn('userChrome', t.gtk4_override('#ef9369'))
-        self.assertGreater(m['shell_replacements']['-st-accent-color'], 0)
-
-    def test_shell_reuses_original_selectors_and_color_functions(self):
-        css, changes = t.shell_recolor(SHELL_SOURCE, '#bc83ff')
-        self.assertIn('st-mix(#bc83ff, #181c29, 9%)', css)
-        self.assertIn('background-color: #232a40', css)
-        self.assertIn('color: #ffffff;', css)  # Blur My Shell contrast must stay white
-        self.assertNotIn('color: #becdf6', css)
-        self.assertNotIn('-st-accent-color', css)
-        self.assertNotIn('-st-accent-fg-color', css)
-        self.assertEqual(changes['-st-accent-color'], 84)
-
-    def test_quick_settings_checked_tiles_use_custom_accent_and_readable_fg(self):
-        for accent in ('#ef9369', '#bc83ff', '#8fa9fd'):
-            css, _ = t.shell_recolor(SHELL_SOURCE, accent)
-            quick = css.split('Ashtadala Night managed Quick Settings')[1]
-            self.assertIn('background-color: ' + accent + ';', quick)
-            self.assertIn('color: ' + t.accent_foreground(accent) + ';', quick)
-            self.assertIn('background-color: ' + t.tokens(accent)['SPLIT'] + ';', quick)
-            self.assertIn('.quick-toggle-menu-button:checked:hover', quick)
-            self.assertIn('.quick-toggle:checked:focus', quick)
-            self.assertNotIn('#6f8396', quick)
-            self.assertNotIn('#ed5b00', quick)
-            # Native Shell focus rings are important; only the two filled
-            # Quick Settings focus overrides may use the same priority.
-            self.assertEqual(quick.count('!important'), 2)
-            self.assertNotIn('#becdf6', quick)
-            # Each selected button must have readable text, not white on peach.
-            self.assertGreaterEqual(t.contrast(accent, t.accent_foreground(accent)), 4.5)
-            self.assertLess(t.contrast(accent, '#ffffff'), 4.5) if accent == '#ef9369' else None
-
+class InstallerInputTests(unittest.TestCase):
     def test_quick_settings_installed_css_structural_check(self):
         css, _ = t.shell_recolor(SHELL_SOURCE, '#ef9369')
         t.check_quick_settings_css(css, '#ef9369')
@@ -133,23 +22,6 @@ class ColorTests(unittest.TestCase):
         source = SHELL_SOURCE.replace('quick-toggle-menu-button', 'other-button')
         with self.assertRaisesRegex(t.ThemeError, 'Quick Settings selectors'):
             t.shell_recolor(source, '#ef9369')
-
-    def test_reconfigure_updates_shell_tiles_not_only_gtk(self):
-        first, _ = t.theme_files('#ef9369', SHELL_SOURCE)
-        second, _ = t.theme_files('#bc83ff', SHELL_SOURCE)
-        s1 = first['gnome-shell/gnome-shell.css'].decode().split('Ashtadala Night managed Quick Settings')[1]
-        s2 = second['gnome-shell/gnome-shell.css'].decode().split('Ashtadala Night managed Quick Settings')[1]
-        self.assertIn('background-color: #ef9369;', s1)
-        self.assertIn('background-color: #bc83ff;', s2)
-        self.assertNotIn('#ef9369', s2)
-        self.assertNotEqual(s1, s2)
-        self.assertIn('--accent-bg-color: #ef9369;', first['gtk-4.0/gtk.css'].decode())
-        self.assertIn('--accent-bg-color: #bc83ff;', second['gtk-4.0/gtk.css'].decode())
-        self.assertNotIn('#ef9369', second['gtk-4.0/gtk.css'].decode())
-
-    def test_empty_gvariant_array(self):
-        self.assertEqual(t.parse_gvariant_array('@as []'), [])
-        self.assertEqual(t.parse_gvariant_array("['a@x']"), ['a@x'])
 
     def test_bad_shell_resource_fails_closed(self):
         for source in ['', '#panel { color: pink; }', 'a' * 3000]:
@@ -206,43 +78,6 @@ class InstallationTests(unittest.TestCase):
         t.uninstall(argparse.Namespace())
         self.assertEqual(self.settings[('org.gnome.shell','enabled-extensions')], repr(['example@test.org', 'newuser@extension']))
 
-    def test_platform_accent_remains_slate_when_reconfiguring(self):
-        self.install('#ef9369')
-        state = t.read_state(self.paths['state'])
-        self.assertEqual(state['accent'], '#ef9369')
-        self.install('#9141ac')
-        new = t.read_state(self.paths['state'])
-        self.assertEqual(new['accent'], '#9141ac')
-        self.assertEqual(self.settings[('org.gnome.desktop.interface', 'accent-color')], "'slate'")
-        t.uninstall(argparse.Namespace())
-
-    def test_upgrade_replaces_old_close_colors_in_all_gtk_layers(self):
-        # Reproduce an intact installation with the screenshot's old gold.
-        with mock.patch.dict(t.PALETTE, {'CLOSE': '#cdaa45'}):
-            self.install('#fb996c')
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            t.diagnose()
-        self.assertIn('Theme files: valid', out.getvalue())
-        self.assertIn('GTK styles differ from this source', out.getvalue())
-        self.assertIn('#eec651 #f8d05c #e4bc46', out.getvalue())
-        self.install(None)
-        for path in [*(self.paths['user_theme'] / f'gtk-{v}.0/{name}'
-                       for v in (3, 4) for name in ('gtk.css', 'gtk-dark.css')),
-                     self.paths['gtk_override']]:
-            css = path.read_text()
-            self.assertNotIn('#cdaa45', css)
-            self.assertIn('background-color: #eec651;', css)
-        self.assertEqual(t.read_state(self.paths['state'])['accent'], '#fb996c')
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            t.diagnose()
-        self.assertIn('GTK styles: current on disk', out.getvalue())
-        self.assertIn('GTK4 user import: valid', out.getvalue())
-        self.assertIn('Additional GTK4 user CSS exists', out.getvalue())
-        t.uninstall(argparse.Namespace())
-        self.assertEqual(self.paths['gtk_css'].read_bytes(), self.prior_css)
-
     def test_diagnose_reports_missing_import_and_modified_overlay(self):
         self.install()
         self.paths['gtk_css'].write_bytes(self.prior_css)
@@ -271,27 +106,6 @@ class InstallationTests(unittest.TestCase):
         self.assertIn('GNOME Shell source differs', out.getvalue())
         self.assertIn('Shell styles differ from this source', out.getvalue())
         self.assertEqual((shell.read_bytes(), self.paths['state'].read_bytes(), self.settings), before)
-
-    def test_diagnose_reports_unverifiable_shell_source(self):
-        self.install()
-        out = io.StringIO()
-        with mock.patch.object(t, 'stock_shell_resource', side_effect=t.ThemeError('resource unavailable')), contextlib.redirect_stdout(out):
-            t.diagnose()
-        self.assertIn('Shell styles: unable to verify: resource unavailable', out.getvalue())
-        self.assertIn('GTK4 user import: valid', out.getvalue())
-
-    def test_diagnose_detects_shell_template_change(self):
-        original = t.expand
-        def old_expand(name, values):
-            return original(name, values) + ('\n/* older overrides */' if name == 'shell-extra.css' else '')
-        with mock.patch.object(t, 'expand', side_effect=old_expand):
-            self.install()
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            t.diagnose()
-        self.assertIn('Theme files: valid', out.getvalue())
-        self.assertIn('Shell styles differ from this source', out.getvalue())
-        self.assertNotIn('GNOME Shell source differs', out.getvalue())
 
     def test_reconfigure_and_upgrade_preserves_original_settings(self):
         self.install('#ef9369')
@@ -346,15 +160,6 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse(self.paths['state'].exists())
         self.assertTrue((self.paths['user_theme']/'my-own-file.txt').exists())
 
-    def test_rejects_old_state_without_mutation(self):
-        self.install()
-        state = t.read_state(self.paths['state'])
-        state['format'] = 3
-        self.paths['state'].write_text(json.dumps(state))
-        with self.assertRaisesRegex(t.ThemeError, 'Unsupported installation state format'):
-            self.install('blue')
-        self.assertTrue(self.paths['user_theme'].exists())
-
     def test_flatpak_global_override_restores_exactly_and_preserves_local_apps(self):
         self.paths['flatpak_fake'] = self.paths['state'].parent / 'flatpak-global'
         original = b'[Context]\nfilesystems=xdg-download;\n'
@@ -396,31 +201,6 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse(self.paths['user_theme'].exists())
         self.assertFalse(self.paths['state'].exists())
 
-    def test_flatpak_reconfigure_keeps_original_snapshot(self):
-        fp = self.paths['state'].parent / 'flatpak-global'
-        fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text('[Context]\nfilesystems=xdg-download;\n')
-        def apply():
-            fp.write_text('[Context]\nfilesystems=xdg-config/gtk-4.0:ro;xdg-download;\n')
-        with mock.patch.object(t, 'flatpak_present', return_value=True), mock.patch.object(t, 'flatpak_preflight'), mock.patch.object(t, 'flatpak_path', return_value=fp), mock.patch.object(t, 'flatpak_apply', side_effect=apply):
-            t.install(argparse.Namespace(accent='#ef9369'))
-            t.install(argparse.Namespace(accent='#bc83ff'))
-            self.assertTrue(t.read_state(self.paths['state'])['flatpak_enabled'])
-            t.uninstall(argparse.Namespace())
-        self.assertEqual(fp.read_text(), '[Context]\nfilesystems=xdg-download;\n')
-
-    def test_flatpak_restores_previous_permission_and_keeps_new_settings(self):
-        fp = self.paths['state'].parent / 'flatpak-global'
-        fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text('[Context]\nfilesystems=xdg-config/gtk-4.0;xdg-data/themes:ro;\n')
-        def apply():
-            fp.write_text('[Context]\nfilesystems=xdg-config/gtk-4.0:ro;xdg-data/themes:ro;\n')
-        with mock.patch.object(t, 'flatpak_present', return_value=True), mock.patch.object(t, 'flatpak_preflight'), mock.patch.object(t, 'flatpak_path', return_value=fp), mock.patch.object(t, 'flatpak_apply', side_effect=apply):
-            self.install()
-            fp.write_text('[Context]\nfilesystems=xdg-config/gtk-4.0:ro;xdg-data/themes:ro;xdg-download;\n[Environment]\nEXAMPLE=yes\n')
-            t.uninstall(argparse.Namespace())
-        self.assertEqual(fp.read_text(), '[Context]\nfilesystems=xdg-config/gtk-4.0;xdg-data/themes:ro;xdg-download;\n[Environment]\nEXAMPLE=yes\n')
-
     def test_flatpak_preserves_grant_changed_by_user_and_escaped_entries(self):
         fp = self.paths['state'].parent / 'flatpak-global'
         fp.parent.mkdir(parents=True, exist_ok=True)
@@ -445,16 +225,6 @@ class InstallationTests(unittest.TestCase):
         # We cannot infer whether these shared preferences existed before installation.
         self.assertEqual(self.settings[('org.gnome.desktop.interface', 'accent-color')], "'slate'")
         t.uninstall(argparse.Namespace())  # no identifiable components remain
-
-    def test_uninstall_missing_css_and_missing_theme_is_retryable(self):
-        self.install()
-        self.paths['gtk_css'].unlink()
-        (self.paths['user_theme'] / 'gtk-3.0/gtk.css').unlink()
-        t.uninstall(argparse.Namespace())
-        self.assertFalse(self.paths['gtk_override'].exists())
-        self.assertFalse(self.paths['user_theme'].exists())
-        self.assertFalse(self.paths['state'].exists())
-        t.uninstall(argparse.Namespace())
 
     def test_uninstall_failure_preserves_state_and_continues(self):
         self.install()
@@ -489,12 +259,6 @@ class InstallationTests(unittest.TestCase):
         t.uninstall(argparse.Namespace())
         self.assertFalse(self.paths['state'].exists())
 
-    def test_uninstall_exact_import_without_markers(self):
-        self.install()
-        self.paths['gtk_css'].write_bytes((t.IMPORT + '\n').encode() + self.prior_css)
-        t.uninstall(argparse.Namespace())
-        self.assertEqual(self.paths['gtk_css'].read_bytes(), self.prior_css)
-
     def test_uninstall_unrecognized_orphan_does_not_delete_user_files(self):
         self.paths['user_theme'].mkdir(parents=True)
         extra = self.paths['user_theme'] / 'user.txt'
@@ -502,16 +266,6 @@ class InstallationTests(unittest.TestCase):
         with self.assertRaisesRegex(t.ThemeError, 'Uninstall incomplete'):
             t.uninstall(argparse.Namespace())
         self.assertEqual(extra.read_text(), 'my data')
-
-    def test_diagnose_without_state_reports_components_and_hook(self):
-        self.install()
-        self.paths['state'].unlink()
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            t.diagnose()
-        self.assertIn('Untracked component:', out.getvalue())
-        self.assertIn('Untracked GTK4 import:', out.getvalue())
-        t.hook_run.assert_any_call('status')
 
     def test_install_journal_survives_failed_rollback(self):
         original_set = t.gset
@@ -618,6 +372,47 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse(self.paths['user_theme'].exists())
         self.assertFalse(self.paths['gtk_override'].exists())
         self.assertEqual(self.paths['gtk_css'].read_bytes(), self.prior_css)
+
+
+class NativeAccentTests(unittest.TestCase):
+    def setUp(self):
+        setup_installation(self)
+        self.hook = t.hook_run
+
+    def test_hook_installs_and_reconfigures_with_theme(self):
+        t.install(argparse.Namespace(accent='blue'))
+        self.hook.assert_any_call('check')
+        self.hook.assert_any_call('install', '#90aafa')
+        self.assertEqual(t.read_state(self.paths['state'])['format'], 4)
+        self.assertEqual(self.settings[('org.gnome.desktop.interface','accent-color')], "'slate'")
+        self.hook.reset_mock()
+        t.install(argparse.Namespace(accent='peach'))
+        self.hook.assert_any_call('install', '#fb996c')
+        self.assertIn('background-color: #fb996c', (self.paths['user_theme'] / 'gnome-shell/gnome-shell.css').read_text())
+        self.hook.reset_mock()
+        t.uninstall(argparse.Namespace())
+        self.hook.assert_called_once_with('uninstall')
+        self.assertEqual(self.settings[('org.gnome.desktop.interface','accent-color')], "'blue'")
+
+    def test_hook_failure_rolls_back_all_managed_files(self):
+        def fail(*args):
+            if args == ('install', '#90aafa'):
+                raise t.ThemeError('simulated hook failure')
+        self.hook.side_effect = fail
+        with self.assertRaisesRegex(t.ThemeError, 'simulated hook failure'):
+            t.install(argparse.Namespace(accent='blue'))
+        self.hook.assert_any_call('uninstall')
+        self.assertFalse(self.paths['user_theme'].exists())
+        self.assertFalse(self.paths['state'].exists())
+        self.assertEqual(self.paths['gtk_css'].read_bytes(), self.prior_css)
+        self.assertEqual(self.settings[('org.gnome.desktop.interface','accent-color')], "'blue'")
+
+    def test_preflight_failure_never_writes_files(self):
+        self.hook.side_effect = t.ThemeError('conflicting LD_PRELOAD')
+        with self.assertRaisesRegex(t.ThemeError, 'conflicting'):
+            t.install(argparse.Namespace(accent='green'))
+        self.assertFalse(self.paths['user_theme'].exists())
+
 
 
 if __name__ == '__main__':

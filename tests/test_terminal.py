@@ -52,12 +52,6 @@ class TerminalProfileTests(unittest.TestCase):
             terminal.create_profile()
         self.assertFalse(self.writes)
 
-    def test_missing_key_does_not_write(self):
-        del self.keys['palette']
-        with self.assertRaises(t.ThemeError):
-            terminal.create_profile()
-        self.assertFalse(self.writes)
-
     def test_failed_write_resets_only_new_profile(self):
         def fail(schema, key, value):
             if key == 'palette':

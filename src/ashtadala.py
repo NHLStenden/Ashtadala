@@ -1048,10 +1048,9 @@ def uninstall(args):
 def do_validate(python_only: bool = False) -> None:
     from unittest import defaultTestLoader, TextTestRunner
     suite = defaultTestLoader.discover(str(ROOT / 'tests'), pattern='test_*.py')
-    result = TextTestRunner(verbosity=2).run(suite)
+    result = TextTestRunner(verbosity=1).run(suite)
     if not result.wasSuccessful():
         raise ThemeError('Tests failed')
-    print('Python tests passed.', flush=True)
     if not python_only:
         for name in ('test-hook.sh', 'test-install.sh'):
             run(['bash', str(ROOT / 'native-accent-hook' / 'tests' / name)], capture=False)
@@ -1118,8 +1117,6 @@ def diagnose() -> None:
     expected[p['gtk_override']] = gtk4_override(accent).encode()
     stale = [str(path) for path, css in expected.items()
              if not path.is_file() or path.read_bytes() != css]
-    print('Expected close colors (normal / hover / pressed):',
-          *(PALETTE[k] for k in ('CLOSE', 'CLOSE_HOVER', 'CLOSE_ACTIVE')))
     if stale:
         print('GTK styles differ from this source; run ./install.sh:')
         for path in stale:
