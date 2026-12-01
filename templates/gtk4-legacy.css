@@ -8,9 +8,11 @@
 @define-color accent_bg_color @ACCENT@;
 @define-color accent_fg_color @ACCENT_FG@;
 @define-color accent_color @ACCENT@;
-/* GTK also uses these compatibility aliases for suggested actions. */
-@define-color theme_selected_bg_color @ACCENT@;
-@define-color theme_selected_fg_color @ACCENT_FG@;
+/* Legacy consumers use these names for text and content selection. */
+@define-color theme_selected_bg_color @SELECTION@;
+@define-color theme_selected_fg_color @SELECTION_FG@;
+@define-color theme_unfocused_selected_bg_color @SELECTION@;
+@define-color theme_unfocused_selected_fg_color @SELECTION_FG@;
 @define-color theme_bg_color @BG@;
 @define-color theme_base_color @DEEP@;
 
@@ -31,22 +33,16 @@
   headerbar {background-color: @PANEL@;}
   headerbar:backdrop {background-color: @BG@;}
   .view:not(:selected):not(:disabled) {background-color: @DEEP@;}
-  switch:checked:not(:disabled),
-  check:checked:not(:disabled), radio:checked:not(:disabled),
-  check:indeterminate:not(:disabled), radio:indeterminate:not(:disabled) {
-    background-image: none;
-    background-color: @ACCENT@;
-    border-color: @ACCENT@;
-    color: @ACCENT_FG@;
-  }
-  scale:not(.color):not(:disabled) > trough > highlight {
-    background-color: @LEVEL@;
-    border-color: @LEVEL@;
-  }
-  progressbar:not(:disabled) > trough:not(.empty) > progress {
-    background-color: @PROGRESS@;
-    border-color: @PROGRESS@;
-  }
+  /* Stock GTK4 uses a thin bordered trough, unlike libadwaita's 6px track. */
+  scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-height: 4px;}
+  scale.vertical:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-width: 4px;}
+  scale:not(.color):not(:disabled) > trough {border-color: @TRACK@;}
+  /* The 1px stock border brings the progress track to 8px.
+   * Libadwaita already uses an unbordered 8px track. */
+  progressbar.horizontal:not(.osd):not(:disabled) > trough,
+  progressbar.horizontal:not(.osd):not(:disabled) > trough:not(.empty) > progress {min-height: 6px;}
+  progressbar.vertical:not(.osd):not(:disabled) > trough,
+  progressbar.vertical:not(.osd):not(:disabled) > trough:not(.empty) > progress {min-width: 6px;}
   notebook > header.top > tabs > tab:checked:not(:disabled) {box-shadow: inset 0 -4px @TAB@;}
   notebook > header.bottom > tabs > tab:checked:not(:disabled) {box-shadow: inset 0 4px @TAB@;}
   notebook > header.left > tabs > tab:checked:not(:disabled) {box-shadow: inset -4px 0 @TAB@;}

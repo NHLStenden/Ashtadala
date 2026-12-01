@@ -1,5 +1,27 @@
 /* SPDX-License-Identifier: MIT */
 /* Ashtadala Night managed Quick Settings */
+/* Rounded rectangles for toggles; circular system buttons stay native. */
+.quick-settings .quick-toggle,
+.quick-settings .quick-toggle-has-menu {
+  border-radius: 14px;
+}
+.quick-settings .quick-toggle-has-menu .quick-toggle:ltr {
+  border-radius: 14px 0 0 14px;
+}
+.quick-settings .quick-toggle-has-menu .quick-toggle:rtl {
+  border-radius: 0 14px 14px 0;
+}
+.quick-settings .quick-toggle-has-menu .quick-toggle:ltr:last-child,
+.quick-settings .quick-toggle-has-menu .quick-toggle:rtl:last-child {
+  border-radius: 14px;
+}
+.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:ltr {
+  border-radius: 0 14px 14px 0;
+}
+.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:rtl {
+  border-radius: 14px 0 0 14px;
+}
+
 .quick-settings .quick-toggle:checked,
 .quick-settings .quick-toggle:checked:focus {
   background-color: @ACCENT@;
@@ -53,6 +75,45 @@
 /* Adjustable Quick Settings levels are distinct from checked toggles. */
 .quick-settings .slider {
   -barlevel-active-background-color: @LEVEL@;
+  -barlevel-background-color: @TRACK@;
+  -barlevel-height: 6px;
+  -barlevel-overdrive-color: @ERROR@;
+  color: @CONTROL_NEUTRAL@;
+}
+.quick-settings .slider:hover {color: #ffffff;}
+
+/* The volume and brightness OSDs use a BarLevel rather than a Slider. */
+.osd-window .level {
+  -barlevel-active-background-color: @LEVEL@;
+  -barlevel-background-color: @TRACK@;
+  -barlevel-overdrive-color: @ERROR@;
+}
+
+/* Popup switches use St's own capsule and handle, not GtkSwitch. */
+.toggle-switch {
+  background-color: @MENU_HOVER@;
+}
+.toggle-switch:hover {background-color: @BORDER@;}
+.toggle-switch:active {background-color: @HOVER@;}
+.toggle-switch .handle {background-color: @CONTROL_NEUTRAL@;}
+.toggle-switch:checked {
+  background-color: @ACCENT@;
+  color: @ACCENT_FG@;
+}
+.toggle-switch:checked:hover {
+  background-color: @ACCENT_HOVER@;
+  color: @ACCENT_HOVER_FG@;
+}
+.toggle-switch:checked:active {
+  background-color: @ACCENT_ACTIVE@;
+  color: @ACCENT_ACTIVE_FG@;
+}
+.toggle-switch:checked .handle {background-color: @ACCENT_FG@;}
+
+/* Text selection has the same fixed rose role as GTK. */
+StEntry {
+  selection-background-color: @SELECTION@;
+  selected-color: @SELECTION_FG@;
 }
 
 /* The overview's running-app dot is a persistent activity indicator. */
@@ -76,6 +137,11 @@
 .window-close {background-color: @CLOSE@; color: @DEEP@;}
 .window-close:hover {background-color: @CLOSE_HOVER@; color: @DEEP@;}
 .window-close:active {background-color: @CLOSE_ACTIVE@; color: @DEEP@;}
+/* Use the existing border; keep the overview close button's drop shadow. */
+.window-close {border-color: @EDGE_POPUP@;}
+.window-close:hover,
+.window-close:active,
+.window-close:focus {border-color: transparent;}
 
 /* Keep the native popup geometry and shadow. */
 .popup-menu-content {

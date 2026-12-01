@@ -76,8 +76,10 @@ class PaletteTests(unittest.TestCase):
                             ('rect285', 'ACCENT'), ('path1938', 'SPLIT'),
                             ('path1941', 'SPLIT'), ('path1948', 'SPLIT')]:
             self.assertEqual(by_id[ident].get('fill'), v[role])
-        # Unchecked GTK switch is inherited from the toolkit, not a palette token.
-        self.assertEqual(by_id['rect234'].get('fill'), '#4b4c55')
+        # Switch colors are consistent across GTK versions.
+        for ident, role in (('rect228', 'ACCENT'), ('circle228', 'ACCENT_FG'),
+                            ('rect234', 'MENU_HOVER'), ('circle234', 'CONTROL_NEUTRAL')):
+            self.assertEqual(by_id[ident].get('fill'), v[role])
         for ident in ('rect268', 'rect270'):
             self.assertEqual(by_id[ident].get('fill'), v['LEVEL'])
             self.assertIn('fill:' + v['LEVEL'] + ';', by_id[ident].get('style'))
@@ -87,5 +89,15 @@ class PaletteTests(unittest.TestCase):
             self.assertEqual(by_id[ident].get('fill'), v['ACCENT_FG'])
         for ident in ('path1940', 'path1943', 'path1950'):
             self.assertEqual(by_id[ident].get('fill'), v['SPLIT_FG'])
+        self.assertEqual(by_id['rect117'].get('fill'), v['SURFACE'])
+        self.assertEqual(by_id['text120'].get('fill'), v['SELECTION'])
+        self.assertEqual(by_id['inactive-navigation-edge'].get('stroke'), v['SELECTION'])
+        for ident in ('rect267', 'rect269'):
+            self.assertEqual(by_id[ident].get('fill'), v['TRACK'])
+        for ident in ('rect267', 'rect268', 'rect269', 'rect270'):
+            self.assertEqual(by_id[ident].get('height'), '8')
+        for ident in ('rect271', 'rect275', 'rect278', 'rect282',
+                      'rect283', 'rect284', 'rect285', 'rect290'):
+            self.assertEqual(by_id[ident].get('rx'), '19')
         for ident in ('path1906', 'path117'):
             self.assertEqual(by_id[ident].get('stroke'), v['DEEP'])

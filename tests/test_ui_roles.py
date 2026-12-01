@@ -42,7 +42,7 @@ class WidgetRoleTests(unittest.TestCase):
         stock = files['gtk-4.0/gtk.css'].decode()
         user = t.gtk4_override('#fb996c')
         for rule in ('window.background {background-color: #181c29;}',
-                     'switch:checked:not(:disabled),'):
+                     'scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-height: 4px;}'):
             self.assertIn(rule, stock)
             self.assertNotIn(rule, user)
 
@@ -61,8 +61,8 @@ class WidgetRoleTests(unittest.TestCase):
                     self.assertIn(f'background-image: none;\n  background-color: {bg};\n  border-color: {bg};\n  color: {fg};', css)
                     self.assertGreaterEqual(t.contrast(bg, fg), 4.5)
             stock = files['gtk-4.0/gtk.css'].decode()
-            self.assertIn(f'@define-color theme_selected_bg_color {primary};', stock)
-            self.assertIn(f'@define-color theme_selected_fg_color {values["ACCENT_FG"]};', stock)
+            self.assertIn(f'@define-color theme_selected_bg_color {values["SELECTION"]};', stock)
+            self.assertIn(f'@define-color theme_selected_fg_color {values["SELECTION_FG"]};', stock)
 
     def test_gtk3_and_shell_roles(self):
         files, _ = t.theme_files('#fb996c', SHELL_SOURCE)
@@ -72,7 +72,7 @@ class WidgetRoleTests(unittest.TestCase):
         self.assertIn('scale:not(.color):not(:disabled) > trough > highlight', gtk4)
         self.assertIn('progressbar:not(:disabled) > trough:not(.empty) > progress', gtk4)
         self.assertIn('@define-color theme_selected_bg_color #ee8dac;', gtk)
-        self.assertIn('switch:checked:not(:disabled), check:checked:not(:disabled), radio:checked:not(:disabled) {background-color: #fb996c;', gtk)
+        self.assertIn('switch:checked:not(:disabled) {background-color: #fb996c;', gtk)
         self.assertIn('scale:not(.color):not(:disabled) highlight {background-image: none; background-color: #90c970;', gtk)
         self.assertIn('progressbar:not(:disabled) trough:not(.empty) progress {background-image: none; background-color: #90c970;', gtk)
         self.assertIn('.quick-settings .slider {\n  -barlevel-active-background-color: #90c970;', shell)

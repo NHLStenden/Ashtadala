@@ -206,6 +206,20 @@ def shell_recolor(css: str, accent: str) -> tuple[str, dict[str, int]]:
             counts['focus_ring'] = counts.get('focus_ring', 0) + n
         return selectors + '{' + body + '}'
     css = re.sub(r'([^{}]+)\{([^{}]*)\}', focus_rule, css)
+    # The compiled entry rules also target classes such as .search-entry,
+    # which outrank a StEntry type selector. Replace paired text-selection
+    # declarations in place, retaining the native selector specificity.
+    selection_bg = re.compile(r'(?<![\w-])(selection-background-color\s*:\s*)[^;{}]+;')
+    selection_fg = re.compile(r'(?<![\w-])(selected-color\s*:\s*)[^;{}]+;')
+    def selection_rule(match: re.Match[str]) -> str:
+        selectors, body = match.groups()
+        if not (selection_bg.search(body) and selection_fg.search(body)):
+            return match.group(0)
+        body, n = selection_bg.subn(lambda m: m[1] + values['SELECTION'] + ';', body)
+        body = selection_fg.sub(lambda m: m[1] + values['SELECTION_FG'] + ';', body)
+        counts['text_selection'] = counts.get('text_selection', 0) + n
+        return selectors + '{' + body + '}'
+    css = re.sub(r'([^{}]+)\{([^{}]*)\}', selection_rule, css)
     # Replace whole accent tokens, including those inside Shell color functions.
     for key, replacement in [('-st-accent-fg-color', values['ACCENT_FG']),
                              ('-st-accent-color', values['ACCENT'])]:

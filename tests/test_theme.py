@@ -69,7 +69,7 @@ class ColorTests(unittest.TestCase):
                                  (':active', 'ACCENT_ACTIVE')):
                 for cls in ('suggested-action', 'default'):
                     self.assertIn(f'button.{cls}{selector}{state}', gtk3)
-                self.assertIn(f'background-color: {values[token]};\n  color: {values[token + "_FG"]};', gtk3)
+                self.assertIn(f'background-color: {values[token]};\n  border-color: {values[token]};\n  color: {values[token + "_FG"]};', gtk3)
                 self.assertGreaterEqual(t.contrast(values[token], values[token + '_FG']), 4.5)
             self.assertEqual(len({accent, values['ACCENT_HOVER'], values['ACCENT_ACTIVE']}), 3)
             self.assertIn('background-image: none;', gtk3)
@@ -84,9 +84,9 @@ class ColorTests(unittest.TestCase):
             gtk3 = t.expand('gtk3.css', t.tokens(accent))
             self.assertIn('treeview.view:selected:focus,', gtk3)
             self.assertIn('iconview.view:selected:focus,', gtk3)
-            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover {', gtk3)
-            self.assertIn('placessidebar.sidebar row:selected label,', gtk3)
-            self.assertIn('placessidebar.sidebar row:selected image {', gtk3)
+            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,', gtk3)
+            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) label,', gtk3)
+            self.assertIn('placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) image,', gtk3)
             self.assertIn('background-color: ' + accent + ';', gtk3)
             self.assertIn('color: ' + t.accent_foreground(accent) + ';', gtk3)
             self.assertGreaterEqual(t.contrast(accent, t.accent_foreground(accent)), 4.5)
@@ -182,8 +182,9 @@ class ColorTests(unittest.TestCase):
         self.assertIn('background-color: #bc83ff;', s2)
         self.assertNotIn('#ef9369', s2)
         self.assertNotEqual(s1, s2)
-        self.assertEqual(first['gtk-4.0/gtk.css'].decode().count('--accent-bg-color: #ef9369'), 2)
-        self.assertEqual(second['gtk-4.0/gtk.css'].decode().count('--accent-bg-color: #bc83ff'), 2)
+        self.assertIn('--accent-bg-color: #ef9369;', first['gtk-4.0/gtk.css'].decode())
+        self.assertIn('--accent-bg-color: #bc83ff;', second['gtk-4.0/gtk.css'].decode())
+        self.assertNotIn('#ef9369', second['gtk-4.0/gtk.css'].decode())
 
     def test_empty_gvariant_array(self):
         self.assertEqual(t.parse_gvariant_array('@as []'), [])

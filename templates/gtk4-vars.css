@@ -90,6 +90,47 @@ label link:active:not(:disabled), button.link:active:not(:disabled) {color: @LIN
   color: @SELECTION_FG@;
 }
 
+/* Content selection is rose in both GTK generations. Navigation has its own states. */
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)),
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)),
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)),
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)),
+treeview.view:selected:not(:disabled):not(:drop(active)),
+iconview.view:selected:not(:disabled):not(:drop(active)) {
+  background-color: @SELECTION@;
+  color: @SELECTION_FG@;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label {
+  color: @SELECTION_FG@;
+}
+
+listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover {
+  background-color: @SELECTION_HOVER@;
+}
+listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
+  background-color: @SELECTION_ACTIVE@;
+}
+
+/* Compact navigation corners, independent of selection state. */
+.navigation-sidebar > row:not(:disabled):not(:drop(active)),
+.navigation-sidebar > child:not(:disabled):not(:drop(active)),
+.navigation-sidebar > flowboxchild:not(:disabled):not(:drop(active)) {
+  border-radius: 6px;
+}
+
 /* Opaque sidebar selection */
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)),
 .navigation-sidebar > child:selected:not(:disabled):not(:drop(active)),
@@ -112,14 +153,15 @@ label link:active:not(:disabled), button.link:active:not(:disabled) {color: @LIN
   .navigation-sidebar > flowboxchild:not(:selected):not(:disabled):not(:drop(active)):hover {
     background-color: @MENU_HOVER@;
   }
-  .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):hover,
-  .navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):hover,
-  .navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):hover {
+  .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):hover:not(:backdrop),
+  .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)).has-open-popup:not(:backdrop),
+  .navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):hover:not(:backdrop),
+  .navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):hover:not(:backdrop) {
     background-color: @SELECTION_HOVER@;
   }
-  .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):active,
-  .navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):active,
-  .navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):active {
+  .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):active:not(:backdrop),
+  .navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):active:not(:backdrop),
+  .navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):active:not(:backdrop) {
     background-color: @SELECTION_ACTIVE@;
   }
   /* Menu selection is transient keyboard/pointer targeting. */
@@ -132,8 +174,42 @@ label link:active:not(:disabled), button.link:active:not(:disabled) {color: @LIN
   }
 }
 
+/* Inactive navigation keeps rose ink and a leading edge, not a solid bar. */
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop,
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):backdrop,
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop {
+  background-color: @SURFACE@;
+  color: @SELECTION@;
+  box-shadow: inset 3px 0 @SELECTION@;
+}
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop:dir(rtl),
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):backdrop:dir(rtl),
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop:dir(rtl) {
+  box-shadow: inset -3px 0 @SELECTION@;
+}
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label,
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop image,
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label,
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):backdrop label,
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):backdrop image,
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled),
+.navigation-sidebar > child:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label,
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop label,
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop image,
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled),
+.navigation-sidebar > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label {
+  color: @SELECTION@;
+}
+
 entry:not(:disabled) text selection,
-textview:not(:disabled) text selection, label:not(:disabled) selection {
+textview:not(:disabled) text selection,
+editablelabel:not(:disabled) text selection,
+text:not(:disabled) > selection,
+label:not(:disabled) selection {
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
 }
@@ -151,12 +227,118 @@ progressbar {
   --accent-fg-color: @PROGRESS_FG@;
 }
 
+/* Stock GTK and libadwaita use different mechanisms for the fill. Keep
+ * the variable scopes above and set the painted nodes in both layers. */
+scale:not(.color):not(:disabled) > trough > highlight {
+  background-image: none;
+  background-color: @LEVEL@;
+  border-color: @LEVEL@;
+}
+progressbar:not(:disabled) > trough:not(.empty) > progress {
+  background-image: none;
+  background-color: @PROGRESS@;
+  border-color: @PROGRESS@;
+}
+
+/* Libadwaita already uses 6px scale tracks. Keep its geometry. */
+scale:not(.color):not(:disabled) > trough {
+  background-color: @TRACK@;
+}
+scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) > trough > slider {
+  background-image: none;
+  background-color: @CONTROL_NEUTRAL@;
+  border-color: @DEEP@;
+  box-shadow: 0 0 0 1px @DEEP@, 0 2px 4px rgba(0,0,6,0.2);
+}
+
+scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) > trough > slider:hover {
+  background-color: #ffffff;
+}
+progressbar:not(.osd):not(:disabled) > trough {
+  background-color: @BORDER@;
+  border-color: @BORDER@;
+}
+
+/* Checked and mixed check/radio indicators; menu marks remain native. */
+checkbutton > check:checked:not(:disabled),
+checkbutton > check:indeterminate:not(:disabled),
+checkbutton > radio:checked:not(:disabled),
+checkbutton > radio:indeterminate:not(:disabled) {
+  --accent-bg-color: @ACCENT@;
+  --accent-fg-color: @ACCENT_FG@;
+  background-image: none;
+  background-color: @ACCENT@;
+  border-color: @ACCENT@;
+  color: @ACCENT_FG@;
+}
+checkbutton > check:checked:not(:disabled):hover,
+checkbutton > check:indeterminate:not(:disabled):hover,
+checkbutton > radio:checked:not(:disabled):hover,
+checkbutton > radio:indeterminate:not(:disabled):hover,
+checkbutton:hover > check:checked:not(:disabled),
+checkbutton:hover > check:indeterminate:not(:disabled),
+checkbutton:hover > radio:checked:not(:disabled),
+checkbutton:hover > radio:indeterminate:not(:disabled) {
+  background-image: none;
+  background-color: @ACCENT_HOVER@;
+  border-color: @ACCENT_HOVER@;
+}
+checkbutton > check:checked:not(:disabled):active,
+checkbutton > check:indeterminate:not(:disabled):active,
+checkbutton > radio:checked:not(:disabled):active,
+checkbutton > radio:indeterminate:not(:disabled):active,
+checkbutton:active > check:checked:not(:disabled),
+checkbutton:active > check:indeterminate:not(:disabled),
+checkbutton:active > radio:checked:not(:disabled),
+checkbutton:active > radio:indeterminate:not(:disabled) {
+  background-image: none;
+  background-color: @ACCENT_ACTIVE@;
+  border-color: @ACCENT_ACTIVE@;
+}
+
+/* Shared switch colors; keep native capsule and handle sizing. */
+switch:not(:checked):not(:disabled) {
+  background-image: none;
+  background-color: @MENU_HOVER@;
+  border-color: @EDGE_POPUP@;
+}
+switch:not(:checked):not(:disabled):hover {background-color: @BORDER@;}
+switch:not(:checked):not(:disabled):active {background-color: @HOVER@;}
+switch:not(:disabled) > slider {
+  background-image: none;
+  background-color: @CONTROL_NEUTRAL@;
+  border-color: @BG@;
+}
+switch:checked:not(:disabled) {
+  background-image: none;
+  background-color: @ACCENT@;
+  border-color: @ACCENT@;
+  color: @ACCENT_FG@;
+}
+switch:checked:not(:disabled):hover {
+  background-image: none;
+  background-color: @ACCENT_HOVER@;
+  border-color: @ACCENT_HOVER@;
+}
+switch:checked:not(:disabled):active {
+  background-image: none;
+  background-color: @ACCENT_ACTIVE@;
+  border-color: @ACCENT_ACTIVE@;
+}
+switch:checked:not(:disabled) > slider {
+  background-image: none;
+  background-color: @ACCENT_FG@;
+  border-color: @ACCENT@;
+}
+switch:checked:not(:disabled):hover > slider {border-color: @ACCENT_HOVER@;}
+switch:checked:not(:disabled):active > slider {border-color: @ACCENT_ACTIVE@;}
+
 notebook > header > tabs > tab {
   --accent-bg-color: @TAB@;
 }
 /* AdwTabBar has a neutral selected surface rather than a notebook edge. */
 tabbar tabbox:not(.single-tab) tab:selected:not(:disabled) {
-  background-image: linear-gradient(to top, @TAB@ 3px, transparent 3px);
+  background-image: linear-gradient(to top, @TAB@ 4px, transparent 4px);
 }
 
 /* Window controls: native geometry and symbolic icons, generated dark surfaces.
@@ -230,6 +412,13 @@ windowcontrols > button.close:not(:disabled):active > image {
   color: @DEEP@;
 }
 
+/* Fine edges on idle title buttons, without changing their size. */
+windowcontrols > button.minimize:not(:disabled):not(:backdrop):not(:hover):not(:active):not(:focus) > image,
+windowcontrols > button.maximize:not(:disabled):not(:backdrop):not(:hover):not(:active):not(:focus) > image,
+windowcontrols > button.close:not(:disabled):not(:hover):not(:active):not(:focus) > image {
+  box-shadow: inset 0 0 0 1px @EDGE_POPUP@;
+}
+
 /* GtkInfoBar's informational type only. An inset edge also works with
  * libadwaita's native shadow-based separator, without changing layout. */
 @media (prefers-contrast: no-preference) {
@@ -269,6 +458,15 @@ windowcontrols > button.close:not(:disabled):active > image {
   button.destructive-action:focus:focus-visible:not(.flat):not(:disabled):not(:backdrop) {
     outline-color: @FOCUS@;
     outline-offset: 1px;
+  }
+  /* Inset focus on solid content selection. */
+  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
+  gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
+  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
+  flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
+  treeview.view:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
+  iconview.view:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop) {
+    outline-color: @SELECTION_FG@;
   }
   /* Inset focus on selected rows. */
   .navigation-sidebar > row:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),

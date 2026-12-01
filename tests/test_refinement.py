@@ -64,7 +64,7 @@ class RefinementTests(unittest.TestCase):
         self.assertGreaterEqual(t.contrast(v['TRACK'], v['SURFACE']), 3)
         css = t.expand('gtk3.css', v)
         self.assertIn(f'box-shadow: inset 0 0 0 1px {v["DEEP"]};',
-                      '\n'.join(declarations(css, 'scale:not(.color):not(:disabled) slider')))
+                      '\n'.join(declarations(css, 'scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider')))
 
     def test_selection_states(self):
         for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
@@ -81,7 +81,10 @@ class RefinementTests(unittest.TestCase):
                 (t.gtk4_override(accent), '.navigation-sidebar > row:selected:not(:disabled):not(:drop(active))'),
             ):
                 for state, color in zip(('hover', 'active'), shades[1:]):
-                    self.assertIn(f'background-color: {color};', '\n'.join(declarations(css, prefix + ':' + state)))
+                    selector = prefix + ':' + state
+                    if prefix.startswith('.navigation-sidebar'):
+                        selector += ':not(:backdrop)'
+                    self.assertIn(f'background-color: {color};', '\n'.join(declarations(css, selector)))
 
     def test_sidebar_selection_does_not_override_drop_feedback(self):
         css = re.sub(r'/\*.*?\*/', '', t.gtk4_override(t.ACCENTS['peach']), flags=re.S)
@@ -89,12 +92,174 @@ class RefinementTests(unittest.TestCase):
             prefix = f'.navigation-sidebar > {node}:selected'
             selectors = [selector.strip() for head in re.findall(r'([^{}]+)\{[^{}]*\}', css)
                          for selector in head.split(',') if selector.strip().startswith(prefix)]
-            self.assertEqual(len(selectors), 8)
+            self.assertEqual(len(selectors), 16 if node == 'row' else 15)
             for selector in selectors:
                 self.assertIn(':not(:disabled)', selector)
                 self.assertIn(':not(:drop(active))', selector)
             self.assertTrue(declarations(css, prefix + ':not(:disabled):not(:drop(active))'))
             self.assertTrue(declarations(css, f'{node}:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active))'))
+
+    def test_inactive_navigation_and_content_selection(self):
+        for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
+            v = t.tokens(accent)
+            self.assertGreaterEqual(t.contrast(v['SELECTION'], v['SURFACE']), 4.5)
+            gtk3 = t.expand('gtk3.css', v)
+            gtk4 = t.gtk4_override(accent)
+            for css, prefix in (
+                (gtk3, 'placessidebar.sidebar row'),
+                *((gtk4, '.navigation-sidebar > ' + node)
+                  for node in ('row', 'child', 'flowboxchild')),
+            ):
+                selector = prefix + ':selected:not(:disabled):not(:drop(active))'
+                active = '\n'.join(declarations(css, selector))
+                self.assertIn(f'background-color: {v["SELECTION"]};', active)
+                self.assertIn(f'color: {v["SELECTION_FG"]};', active)
+                inactive = selector + ':backdrop'
+                body = '\n'.join(declarations(css, inactive))
+                self.assertIn(f'background-color: {v["SURFACE"]};', body)
+                self.assertIn(f'color: {v["SELECTION"]};', body)
+                self.assertIn(f'box-shadow: inset 3px 0 {v["SELECTION"]};', body)
+                self.assertIn(f'box-shadow: inset -3px 0 {v["SELECTION"]};',
+                              '\n'.join(declarations(css, inactive + ':dir(rtl)')))
+                for child in ('label', 'image', 'label link:not(:disabled)',
+                              'button.link:not(:disabled)'):
+                    self.assertIn(f'color: {v["SELECTION"]};',
+                                  '\n'.join(declarations(css, inactive + ' ' + child)))
+            for css, selector in ((gtk3, 'treeview.view:selected'),
+                                  (gtk3, 'entry:not(:disabled) selection'),
+                                  (gtk4, 'entry:not(:disabled) text selection')):
+                self.assertIn(f'background-color: {v["SELECTION"]};',
+                              '\n'.join(declarations(css, selector)))
+
+    def test_quick_settings_geometry_and_weight(self):
+        v = t.tokens(t.ACCENTS['peach'])
+        css = t.expand('shell-extra.css', v)
+        for selector, radius in (
+            ('.quick-toggle', '14px'), ('.quick-toggle-has-menu', '14px'),
+            ('.quick-toggle-has-menu .quick-toggle:ltr', '14px 0 0 14px'),
+            ('.quick-toggle-has-menu .quick-toggle:rtl', '0 14px 14px 0'),
+            ('.quick-toggle-has-menu .quick-toggle:ltr:last-child', '14px'),
+            ('.quick-toggle-has-menu .quick-toggle:rtl:last-child', '14px'),
+            ('.quick-toggle-has-menu .quick-toggle-menu-button:ltr', '0 14px 14px 0'),
+            ('.quick-toggle-has-menu .quick-toggle-menu-button:rtl', '14px 0 0 14px'),
+        ):
+            self.assertIn(f'border-radius: {radius};', '\n'.join(
+                declarations(css, '.quick-settings ' + selector)))
+        track = '\n'.join(declarations(css, '.quick-settings .slider'))
+        self.assertIn('-barlevel-height: 6px;', track)
+        self.assertIn(f'-barlevel-background-color: {v["TRACK"]};', track)
+        self.assertIn(f'-barlevel-active-background-color: {v["LEVEL"]};', track)
+        self.assertGreaterEqual(t.contrast(v['TRACK'], v['POPUP']), 3)
+
+    def test_control_details_are_scoped(self):
+        v = t.tokens(t.ACCENTS['peach'])
+        for css, separator, prefix, suffix in (
+            (t.expand('gtk3.css', v), ' ', 'button.titlebutton.', ''),
+            (t.gtk4_override(v['ACCENT']), ' > ', 'windowcontrols > button.', ' > image'),
+            (t.gtk4_theme(v['ACCENT']), ' > ', 'windowcontrols > button.', ' > image'),
+        ):
+            for role in ('minimize', 'maximize', 'close'):
+                selector = prefix + role + ':not(:disabled)'
+                if role != 'close':
+                    selector += ':not(:backdrop)'
+                selector += ':not(:hover):not(:active):not(:focus)' + suffix
+                self.assertIn(f'box-shadow: inset 0 0 0 1px {v["EDGE_POPUP"]};',
+                              '\n'.join(declarations(css, selector)))
+            for direction, dimension in (('horizontal', 'height'), ('vertical', 'width')):
+                selector = (f'progressbar.{direction}:not(.osd):not(:disabled)'
+                            + separator + 'trough')
+                if css == t.gtk4_override(v['ACCENT']):
+                    self.assertFalse(declarations(css, selector))
+                else:
+                    self.assertIn(f'min-{dimension}: 6px;',
+                                  '\n'.join(declarations(css, selector)))
+        gtk4 = t.gtk4_override(v['ACCENT'])
+        self.assertIn(f'linear-gradient(to top, {v["TAB"]} 4px, transparent 4px)', gtk4)
+        self.assertIn(f'background-color: {v["TRACK"]};', '\n'.join(declarations(
+            gtk4, 'scale:not(.color):not(:disabled) > trough')))
+
+    def test_content_selection_in_both_gtk4_layers(self):
+        for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
+            v = t.tokens(accent)
+            for css in (t.gtk4_override(accent), t.gtk4_theme(accent)):
+                for node in ('listview:not(.navigation-sidebar) > row',
+                             'gridview:not(.navigation-sidebar) > child',
+                             'list:not(.navigation-sidebar) > row',
+                             'flowbox:not(.navigation-sidebar) > flowboxchild',
+                             'treeview.view', 'iconview.view'):
+                    selector = node + ':selected:not(:disabled):not(:drop(active))'
+                    body = '\n'.join(declarations(css, selector))
+                    self.assertIn(f'background-color: {v["SELECTION"]};', body)
+                    self.assertIn(f'color: {v["SELECTION_FG"]};', body)
+                    focus = selector + ':focus:focus-visible:not(:backdrop)'
+                    self.assertIn(f'outline-color: {v["SELECTION_FG"]};',
+                                  '\n'.join(declarations(css, focus)))
+                for node in ('row', 'child', 'flowboxchild'):
+                    selector = f'.navigation-sidebar > {node}:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label'
+                    self.assertIn(f'color: {v["SELECTION"]};',
+                                  '\n'.join(declarations(css, selector)))
+
+    def test_generic_gtk3_navigation_matches_gtk4(self):
+        v = t.tokens(t.ACCENTS['peach'])
+        gtk3 = t.expand('gtk3.css', v)
+        gtk4 = t.gtk4_override(v['ACCENT'])
+        prefix = '.navigation-sidebar > row:selected:not(:disabled):not(:drop(active))'
+        for state in ('', ':backdrop', ':backdrop:dir(rtl)', ':backdrop label',
+                      ':backdrop image', ':backdrop button.link:not(:disabled) > label'):
+            self.assertEqual(declarations(gtk3, prefix + state), declarations(gtk4, prefix + state))
+
+    def test_switch_states_share_ink_and_fill(self):
+        for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
+            v = t.tokens(accent)
+            for css, join in ((t.expand('gtk3.css', v), ' '),
+                              (t.gtk4_override(accent), ' > '),
+                              (t.gtk4_theme(accent), ' > ')):
+                checked = 'switch:checked:not(:disabled)'
+                for state, role in (('', 'ACCENT'), (':hover', 'ACCENT_HOVER'),
+                                    (':active', 'ACCENT_ACTIVE')):
+                    body = '\n'.join(declarations(css, checked + state))
+                    self.assertIn(f'background-color: {v[role]};', body)
+                    self.assertIn(f'border-color: {v[role]};', body)
+                    self.assertGreaterEqual(t.contrast(v[role], v['ACCENT_FG']), 4.5)
+                self.assertIn(f'background-color: {v["ACCENT_FG"]};',
+                              '\n'.join(declarations(css, checked + join + 'slider')))
+                for state, role in (('', 'MENU_HOVER'), (':hover', 'BORDER'), (':active', 'HOVER')):
+                    self.assertIn(f'background-color: {v[role]};', '\n'.join(
+                        declarations(css, 'switch:not(:checked):not(:disabled)' + state)))
+                    self.assertGreaterEqual(t.contrast(v[role], v['CONTROL_NEUTRAL']), 3)
+                self.assertIn(f'background-color: {v["CONTROL_NEUTRAL"]};', '\n'.join(
+                    declarations(css, 'switch:not(:disabled)' + join + 'slider')))
+
+    def test_track_geometry_excludes_special_states(self):
+        v = t.tokens(t.ACCENTS['peach'])
+        gtk3 = t.expand('gtk3.css', v)
+        stock = t.gtk4_theme(v['ACCENT'])
+        overlay = t.gtk4_override(v['ACCENT'])
+        for direction, dimension in (('horizontal', 'height'), ('vertical', 'width')):
+            selector = f'scale.{direction}:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after)'
+            for css, join in ((gtk3, ' '), (stock, ' > ')):
+                self.assertIn(f'min-{dimension}: 4px;', '\n'.join(declarations(css, selector + join + 'trough')))
+            self.assertFalse(declarations(overlay, selector + ' > trough'))
+            for css, join in ((gtk3, ' '), (stock, ' > '), (overlay, ' > ')):
+                prefix = f'progressbar.{direction}:not(.osd):not(:disabled)' + join + 'trough'
+                if css == overlay:
+                    self.assertFalse(declarations(css, prefix + ':not(.empty)' + join + 'progress'))
+                else:
+                    self.assertIn(f'min-{dimension}: 6px;', '\n'.join(declarations(css, prefix + ':not(.empty)' + join + 'progress')))
+                self.assertFalse(declarations(css, prefix + join + 'progress'))
+                self.assertIn(f'background-color: {v["BORDER"]};', '\n'.join(declarations(css, 'progressbar:not(.osd):not(:disabled)' + join + 'trough')))
+        self.assertGreaterEqual(t.contrast(v['BORDER'], v['PROGRESS']), 3)
+
+    def test_shell_close_edge_preserves_native_shadow(self):
+        v = t.tokens(t.ACCENTS['peach'])
+        shell = t.expand('shell-extra.css', v)
+        self.assertIn(f'border-color: {v["EDGE_POPUP"]};', '\n'.join(declarations(shell, '.window-close')))
+        for state in ('', ':hover', ':active', ':focus'):
+            body = '\n'.join(declarations(shell, '.window-close' + state))
+            self.assertNotIn('box-shadow:', body)
+            self.assertNotIn('border-width:', body)
+            if state:
+                self.assertIn('border-color: transparent;', body)
 
     def test_menu_targeting(self):
         v = t.tokens(t.ACCENTS['peach'])
