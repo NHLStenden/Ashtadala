@@ -188,10 +188,21 @@ def item_selection_image(fill: str, marker: str) -> str:
     return ', '.join((solid(marker), cap, cap, solid(fill), solid(fill), corner, corner))
 
 
+def item_selection_focus_image(fill: str, marker: str, focus: str) -> str:
+    """Inset the focus stroke in the rounded surface, clear of the capsule."""
+    solid = f'linear-gradient({fill}, {fill})'
+    corner = f'radial-gradient(circle at center, {fill} 3.5px, transparent 4px)'
+    # The inner fill is inset by 2px; the original outer shape supplies the stroke.
+    return ', '.join((solid, solid, solid, corner, corner, corner, corner,
+                      item_selection_image(focus, marker)))
+
+
 def expand(name: str, values: dict[str, str]) -> str:
     text = (ROOT / 'templates' / name).read_text(encoding='utf-8')
     def replacement(match: re.Match[str]) -> str:
         key = match.group(1)
+        if key.startswith('ITEM_SELECTION') and key.endswith('_FOCUS_IMAGE'):
+            return item_selection_focus_image(values[key[:-12]], values['SELECTION'], values['FOCUS'])
         if key.startswith('ITEM_SELECTION') and key.endswith('_IMAGE'):
             return item_selection_image(values[key[:-6]], values['SELECTION'])
         return values[key]

@@ -51,6 +51,42 @@ class FocusTests(unittest.TestCase):
                     self.assertIn('outline-color: #13161e;', block)
                     self.assertNotIn('background-color:', block.split('/* Compatibility colors')[0])
 
+    def test_selected_list_focus_strokes_only_the_blue_surface(self):
+        from test_refinement import declarations
+        for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
+            v = t.tokens(accent)
+            for css in (t.gtk4_override(accent), t.gtk4_theme(accent)):
+                for node in ('listview:not(.navigation-sidebar) > row',
+                             'list:not(.navigation-sidebar) > row'):
+                    selected = node + ':selected:not(:disabled):not(:drop(active))'
+                    focused = selected + ':focus:focus-visible:not(:backdrop)'
+                    normal = '\n'.join(declarations(css, selected))
+                    self.assertIn('background-image: ' + t.item_selection_image(
+                        v['ITEM_SELECTION'], v['SELECTION']) + ';', normal)
+                    self.assertNotIn('outline-style: none;', normal)
+                    body = '\n'.join(declarations(css, focused))
+                    self.assertIn('outline-style: none;', body)
+                    self.assertIn('background-size: calc(100% - 20px) calc(100% - 4px),', body)
+                    self.assertIn('background-position: 14px center, 10px center, calc(100% - 2px) center,', body)
+                    self.assertIn('1px 50%, 1px 20%, 1px 80%, right center,', body)
+                    rtl = '\n'.join(declarations(css, focused + ':dir(rtl)'))
+                    self.assertIn('calc(100% - 14px) center, calc(100% - 10px) center, 2px center,', rtl)
+                    self.assertIn('calc(100% - 1px) 50%, calc(100% - 1px) 20%, calc(100% - 1px) 80%, left center,', rtl)
+                    for suffix, role in (('', 'ITEM_SELECTION'), (':hover', 'ITEM_SELECTION_HOVER'),
+                                         (':active', 'ITEM_SELECTION_ACTIVE')):
+                        image = t.item_selection_focus_image(v[role], v['SELECTION'], v['FOCUS'])
+                        self.assertTrue(image.endswith(t.item_selection_image(v['FOCUS'], v['SELECTION'])))
+                        self.assertIn('background-image: ' + image + ';', '\n'.join(declarations(css, focused + suffix)))
+                    popup = focused.replace(' > row:', ' > row.activatable:') + '.has-open-popup'
+                    self.assertIn('background-image: ' + t.item_selection_focus_image(
+                        v['ITEM_SELECTION_HOVER'], v['SELECTION'], v['FOCUS']) + ';', '\n'.join(declarations(css, popup)))
+                    self.assertNotRegex(body, r'(?:margin|padding|min-height|border-width):')
+                for node in ('.navigation-sidebar > row', 'gridview:not(.navigation-sidebar) > child',
+                             'flowbox:not(.navigation-sidebar) > flowboxchild'):
+                    for suffix in (':selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop)',
+                                   ':selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active))'):
+                        self.assertNotIn('outline-style: none;', '\n'.join(declarations(css, node + suffix)))
+
     def test_shell_only_recolors_native_neutral_focus_ring(self):
         for accent in t.ACCENTS.values():
             with self.subTest(accent=accent):

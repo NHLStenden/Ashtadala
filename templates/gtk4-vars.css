@@ -536,6 +536,43 @@ windowcontrols > button.close:not(:disabled):not(:hover):not(:active):not(:focus
   iconview.view:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop) {
     outline-color: @FOCUS@;
   }
+  /* Keep keyboard focus visible, but stroke only the raised
+   * selection surface. The capsule and its transparent gutter stay separate. */
+  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
+  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop) {
+    outline-style: none;
+    background-image: @ITEM_SELECTION_FOCUS_IMAGE@;
+    background-size: calc(100% - 20px) calc(100% - 4px),
+                     5px calc(100% - 12px), 5px calc(100% - 12px),
+                     8px 8px, 8px 8px, 8px 8px, 8px 8px,
+                     3px 60%, 3px 3px, 3px 3px,
+                     calc(100% - 14px) 100%, 7px calc(100% - 12px), 12px 12px, 12px 12px;
+    background-position: 14px center, 10px center, calc(100% - 2px) center,
+                         10px 2px, 10px calc(100% - 2px),
+                         calc(100% - 2px) 2px, calc(100% - 2px) calc(100% - 2px),
+                         1px 50%, 1px 20%, 1px 80%, right center,
+                         8px center, 8px top, 8px bottom;
+  }
+  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):dir(rtl),
+  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):dir(rtl) {
+    background-position: calc(100% - 14px) center, calc(100% - 10px) center, 2px center,
+                         calc(100% - 10px) 2px, calc(100% - 10px) calc(100% - 2px),
+                         2px 2px, 2px calc(100% - 2px),
+                         calc(100% - 1px) 50%, calc(100% - 1px) 20%, calc(100% - 1px) 80%, left center,
+                         calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
+  }
+  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):hover,
+  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):hover,
+  listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop).has-open-popup,
+  list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop).has-open-popup {
+    background-image: @ITEM_SELECTION_HOVER_FOCUS_IMAGE@;
+  }
+  listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active,
+  list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active,
+  listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active,
+  list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop):active {
+    background-image: @ITEM_SELECTION_ACTIVE_FOCUS_IMAGE@;
+  }
   /* Inset focus on selected rows. */
   .navigation-sidebar > row:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),
   .navigation-sidebar > child:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),
