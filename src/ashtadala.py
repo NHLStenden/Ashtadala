@@ -141,6 +141,7 @@ def tokens(accent: str) -> dict[str, str]:
     fg, hover, active = states(accent)
     split = mix(accent, '#ffffff', .15)
     split_fg, split_hover, split_active = states(split)
+    menu_hover = oklch(.365, .047, 270)
     # Half-step between PANEL and SURFACE.
     return dict(PALETTE, POPUP=oklch(.275, .0405, 270),
                 EDGE_ACTIVE='rgba(255,255,255,0.12)',
@@ -156,7 +157,12 @@ def tokens(accent: str) -> dict[str, str]:
                 SELECTION=selection, SELECTION_FG=accent_foreground(selection),
                 SELECTION_HOVER=accent_shade('red', -.02),
                 SELECTION_ACTIVE=accent_shade('red', -.05),
-                MENU_HOVER=oklch(.365, .047, 270),
+                # Object selection uses existing blue elevations; rose marks the boundary.
+                ITEM_SELECTION=PALETTE['SURFACE'],
+                ITEM_SELECTION_HOVER=PALETTE['HOVER'],
+                ITEM_SELECTION_ACTIVE=menu_hover,
+                ITEM_SELECTION_BACKDROP=PALETTE['PANEL'],
+                MENU_HOVER=menu_hover,
                 MENU_ACTIVE=PALETTE['BORDER'],
                 LEVEL=ACCENTS['green'],
                 LEVEL_FG=accent_foreground(ACCENTS['green']),
@@ -173,9 +179,23 @@ def tokens(accent: str) -> dict[str, str]:
                 ERROR_FG=accent_foreground(PALETTE['ERROR']))
 
 
+def item_selection_image(fill: str, marker: str) -> str:
+    """Paint a separate capsule and rounded row without changing widget allocation."""
+    solid = lambda color: f'linear-gradient({color}, {color})'
+    cap = f'radial-gradient(circle at center, {marker} 1px, transparent 1.5px)'
+    corner = f'radial-gradient(circle at center, {fill} 5.5px, transparent 6px)'
+    # Solid spans precede the caps/corners to avoid seams at their joins.
+    return ', '.join((solid(marker), cap, cap, solid(fill), solid(fill), corner, corner))
+
+
 def expand(name: str, values: dict[str, str]) -> str:
     text = (ROOT / 'templates' / name).read_text(encoding='utf-8')
-    result = re.sub(r'@([A-Z_]+)@', lambda m: values[m.group(1)], text)
+    def replacement(match: re.Match[str]) -> str:
+        key = match.group(1)
+        if key.startswith('ITEM_SELECTION') and key.endswith('_IMAGE'):
+            return item_selection_image(values[key[:-6]], values['SELECTION'])
+        return values[key]
+    result = re.sub(r'@([A-Z_]+)@', replacement, text)
     if re.search(r'@[A-Z_]+@', result):
         raise ThemeError('Unexpanded CSS token in ' + name)
     return result

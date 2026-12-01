@@ -90,38 +90,106 @@ label link:active:not(:disabled), button.link:active:not(:disabled) {color: @LIN
   color: @SELECTION_FG@;
 }
 
-/* Content selection is rose in both GTK generations. Navigation has its own states. */
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)),
+/* Blue selection surfaces with a rose edge. Legacy cell renderers use rose ink. */
 gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)),
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)),
 flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)),
 treeview.view:selected:not(:disabled):not(:drop(active)),
 iconview.view:selected:not(:disabled):not(:drop(active)) {
-  background-color: @SELECTION@;
-  color: @SELECTION_FG@;
+  background-color: @ITEM_SELECTION@;
+  background-image: none;
+  color: var(--view-fg-color, #ffffff);
 }
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
-listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
-gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
-gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
-gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
-list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
-flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
-flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
-flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label {
-  color: @SELECTION_FG@;
+treeview.view:selected:not(:disabled):not(:drop(active)),
+iconview.view:selected:not(:disabled):not(:drop(active)) {color: @SELECTION@;}
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)),
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) {
+  box-shadow: inset 0 0 0 2px @SELECTION@;
+}
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+treeview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+iconview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+gridview:not(.navigation-sidebar) > child.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover {
+  background-color: @ITEM_SELECTION_HOVER@;
+}
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+treeview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+iconview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+gridview:not(.navigation-sidebar) > child.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
+  background-color: @ITEM_SELECTION_ACTIVE@;
+}
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)):backdrop,
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop,
+treeview.view:selected:not(:disabled):not(:drop(active)):backdrop,
+iconview.view:selected:not(:disabled):not(:drop(active)):backdrop {
+  background-color: @ITEM_SELECTION_BACKDROP@;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label.dimmed:not(:disabled),
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
+gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)) label.dimmed:not(:disabled),
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) label.dimmed:not(:disabled),
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
+flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)) label.dimmed:not(:disabled) {
+  color: @CONTROL_NEUTRAL@;
 }
 
-listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
-list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover {
-  background-color: @SELECTION_HOVER@;
+/* Files reserves a 24px column gutter and gives rows no padding.
+ * Move 8px of the leading margin inside the row so the capsule and fill
+ * sit clear of the first cell without shifting columns or headers. */
+.nautilus-list-view columnview > listview > row:dir(ltr) {
+  margin-left: 16px;
+  padding-left: 8px;
 }
+.nautilus-list-view columnview > listview > row:dir(rtl) {
+  margin-right: 16px;
+  padding-right: 8px;
+}
+
+/* Separate rose capsule and rounded blue fill, painted inside the existing row. */
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)),
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)) {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_IMAGE@;
+  color: var(--view-fg-color, #ffffff);
+  background-size: 3px 60%, 3px 3px, 3px 3px,
+                   calc(100% - 14px) 100%, 7px calc(100% - 12px), 12px 12px, 12px 12px;
+  background-position: 1px 50%, 1px 20%, 1px 80%, right center,
+                       8px center, 8px top, 8px bottom;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  border-radius: 6px;
+  box-shadow: none;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):dir(rtl),
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):dir(rtl) {
+  background-position: calc(100% - 1px) 50%, calc(100% - 1px) 20%,
+                       calc(100% - 1px) 80%, left center,
+                       calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop).has-open-popup,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop).has-open-popup {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_HOVER_IMAGE@;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
 listview:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
 list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
-  background-color: @SELECTION_ACTIVE@;
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_ACTIVE_IMAGE@;
+}
+listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):backdrop,
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):backdrop {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_BACKDROP_IMAGE@;
 }
 
 /* Compact navigation corners, independent of selection state. */
@@ -459,14 +527,14 @@ windowcontrols > button.close:not(:disabled):not(:hover):not(:active):not(:focus
     outline-color: @FOCUS@;
     outline-offset: 1px;
   }
-  /* Inset focus on solid content selection. */
+  /* Cyan focus stays distinct from the rose object selection. */
   listview:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
   gridview:not(.navigation-sidebar) > child:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
   list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
   flowbox:not(.navigation-sidebar) > flowboxchild:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
   treeview.view:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop),
   iconview.view:selected:not(:disabled):not(:drop(active)):focus:focus-visible:not(:backdrop) {
-    outline-color: @SELECTION_FG@;
+    outline-color: @FOCUS@;
   }
   /* Inset focus on selected rows. */
   .navigation-sidebar > row:selected:focus:focus-visible:not(:disabled):not(:backdrop):not(:drop(active)),

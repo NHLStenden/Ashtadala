@@ -92,6 +92,18 @@ class PaletteTests(unittest.TestCase):
         self.assertEqual(by_id['rect117'].get('fill'), v['SURFACE'])
         self.assertEqual(by_id['text120'].get('fill'), v['SELECTION'])
         self.assertEqual(by_id['inactive-navigation-edge'].get('stroke'), v['SELECTION'])
+        self.assertEqual(by_id['file-selection'].get('fill'), v['ITEM_SELECTION_BACKDROP'])
+        self.assertEqual(by_id['file-selection-edge'].get('fill'), v['SELECTION'])
+        self.assertEqual(by_id['text138'].get('fill'), '#ffffff')
+        self.assertEqual(by_id['file-selection-edge'].get('width'), '3')
+        self.assertEqual(by_id['file-selection-edge'].get('rx'), '1.5')
+        self.assertEqual(by_id['file-selection'].get('rx'), '6')
+        self.assertEqual(float(by_id['file-selection'].get('x')) -
+                         float(by_id['file-selection-edge'].get('x')) - 3, 4)
+        self.assertLess(float(by_id['file-selection-edge'].get('height')),
+                        float(by_id['file-selection'].get('height')))
+        for ident in ('text139', 'text140'):
+            self.assertEqual(by_id[ident].get('fill'), v['CONTROL_NEUTRAL'])
         for ident in ('rect267', 'rect269'):
             self.assertEqual(by_id[ident].get('fill'), v['TRACK'])
         for ident in ('rect267', 'rect268', 'rect269', 'rect270'):

@@ -77,12 +77,12 @@ class RefinementTests(unittest.TestCase):
                 self.assertGreaterEqual(t.contrast(color, v['SELECTION_FG']), 4.5)
                 self.assertGreaterEqual(t.contrast(color, v['MENU_HOVER']), 3)
             for css, prefix in (
-                (t.expand('gtk3.css', v), 'row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active))'),
+                (t.expand('gtk3.css', v), '.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active))'),
                 (t.gtk4_override(accent), '.navigation-sidebar > row:selected:not(:disabled):not(:drop(active))'),
             ):
                 for state, color in zip(('hover', 'active'), shades[1:]):
                     selector = prefix + ':' + state
-                    if prefix.startswith('.navigation-sidebar'):
+                    if css.startswith('/* Ashtadala */'):
                         selector += ':not(:backdrop)'
                     self.assertIn(f'background-color: {color};', '\n'.join(declarations(css, selector)))
 
@@ -128,7 +128,8 @@ class RefinementTests(unittest.TestCase):
             for css, selector in ((gtk3, 'treeview.view:selected'),
                                   (gtk3, 'entry:not(:disabled) selection'),
                                   (gtk4, 'entry:not(:disabled) text selection')):
-                self.assertIn(f'background-color: {v["SELECTION"]};',
+                role = 'ITEM_SELECTION' if selector == 'treeview.view:selected' else 'SELECTION'
+                self.assertIn(f'background-color: {v[role]};',
                               '\n'.join(declarations(css, selector)))
 
     def test_quick_settings_geometry_and_weight(self):
@@ -189,10 +190,14 @@ class RefinementTests(unittest.TestCase):
                              'treeview.view', 'iconview.view'):
                     selector = node + ':selected:not(:disabled):not(:drop(active))'
                     body = '\n'.join(declarations(css, selector))
-                    self.assertIn(f'background-color: {v["SELECTION"]};', body)
-                    self.assertIn(f'color: {v["SELECTION_FG"]};', body)
+                    if node.endswith(' > row'):
+                        self.assertIn(f'background-image: {t.item_selection_image(v["ITEM_SELECTION"], v["SELECTION"])};', body)
+                    else:
+                        self.assertIn(f'background-color: {v["ITEM_SELECTION"]};', body)
+                    ink = v['SELECTION'] if node in ('treeview.view', 'iconview.view') else 'var(--view-fg-color, #ffffff)'
+                    self.assertIn(f'color: {ink};', body)
                     focus = selector + ':focus:focus-visible:not(:backdrop)'
-                    self.assertIn(f'outline-color: {v["SELECTION_FG"]};',
+                    self.assertIn(f'outline-color: {v["FOCUS"]};',
                                   '\n'.join(declarations(css, focus)))
                 for node in ('row', 'child', 'flowboxchild'):
                     selector = f'.navigation-sidebar > {node}:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label'
@@ -206,7 +211,9 @@ class RefinementTests(unittest.TestCase):
         prefix = '.navigation-sidebar > row:selected:not(:disabled):not(:drop(active))'
         for state in ('', ':backdrop', ':backdrop:dir(rtl)', ':backdrop label',
                       ':backdrop image', ':backdrop button.link:not(:disabled) > label'):
-            self.assertEqual(declarations(gtk3, prefix + state), declarations(gtk4, prefix + state))
+            gtk3_rules = [body.replace('  box-shadow: none;\n', '').replace('  background-image: none;\n', '')
+                          for body in declarations(gtk3, prefix + state)]
+            self.assertEqual(gtk3_rules, declarations(gtk4, prefix + state))
 
     def test_switch_states_share_ink_and_fill(self):
         for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):

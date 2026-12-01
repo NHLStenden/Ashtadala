@@ -1,4 +1,40 @@
 /* SPDX-License-Identifier: MIT */
+/* Default buttons and checked indicators share GTK's state colors. */
+.button.default,
+.button.default:focus {
+  background-color: @ACCENT@;
+  color: @ACCENT_FG@;
+}
+.button.default:hover,
+.button.default:focus:hover {
+  background-color: @ACCENT_HOVER@;
+  color: @ACCENT_HOVER_FG@;
+}
+.button.default:active,
+.button.default:active:hover,
+.button.default:active:focus {
+  background-color: @ACCENT_ACTIVE@;
+  color: @ACCENT_ACTIVE_FG@;
+}
+.button.default:focus {box-shadow: inset 0 0 0 2px @ACCENT_FG@ !important;}
+.button.default:insensitive {
+  background-color: st-darken(@ACCENT@, 8%);
+  color: st-transparentize(@ACCENT_FG@, 0.45);
+}
+.check-box:checked StIcon {
+  background-color: @ACCENT@;
+  color: @ACCENT_FG@;
+}
+.check-box:checked:hover StIcon {
+  background-color: @ACCENT_HOVER@;
+  color: @ACCENT_HOVER_FG@;
+}
+.check-box:checked:active StIcon {
+  background-color: @ACCENT_ACTIVE@;
+  color: @ACCENT_ACTIVE_FG@;
+}
+.check-box:focus StBin {box-shadow: inset 0 0 0 2px @FOCUS@;}
+
 /* Ashtadala Night managed Quick Settings */
 /* Rounded rectangles for toggles; circular system buttons stay native. */
 .quick-settings .quick-toggle,
@@ -164,3 +200,6 @@ StEntry {
 .popup-sub-menu .popup-menu-item:active:hover {
   background-color: @MENU_ACTIVE@;
 }
+
+/* Submenus retain their attached corners and use the next blue surface. */
+.popup-sub-menu {background-color: @SURFACE@;}

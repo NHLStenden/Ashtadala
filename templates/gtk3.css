@@ -17,7 +17,7 @@
 window.background, dialog.background {background-color: @BG@;}
 headerbar, .titlebar {background-color: @PANEL@;}
 headerbar:backdrop, .titlebar:backdrop {background-color: @BG@;}
-entry, textview text, treeview.view, iconview.view, list, list:backdrop {background-color: @DEEP@;}
+textview text, treeview.view, iconview.view, list, list:backdrop {background-color: @DEEP@;}
 placessidebar.sidebar list, placessidebar.sidebar list:backdrop {background-color: @PANEL@;}
 /* Clear Adwaita's blue gradient on enabled suggested buttons. */
 button.suggested-action:not(.flat):not(.destructive-action):not(:disabled),
@@ -26,6 +26,7 @@ button.default:not(.flat):not(.destructive-action):not(:disabled) {
   background-color: @ACCENT@;
   border-color: @ACCENT@;
   color: @ACCENT_FG@;
+  box-shadow: none;
   text-shadow: none;
   -gtk-icon-shadow: none;
 }
@@ -41,17 +42,92 @@ button.default:not(.flat):not(.destructive-action):not(:disabled):active {
   border-color: @ACCENT_ACTIVE@;
   color: @ACCENT_ACTIVE_FG@;
 }
-/* Focused GTK3 file chooser rows need a more specific selection rule. */
-selection,
+selection {
+  background-color: @SELECTION@;
+  color: @SELECTION_FG@;
+}
+/* Blue selection surfaces with a rose edge. Legacy cell renderers use rose ink. */
 treeview.view:selected,
 treeview.view:selected:focus,
 iconview.view:selected,
 iconview.view:selected:focus,
-flowboxchild:selected:not(:disabled):not(:drop(active)),
-row:selected {
-  background-color: @SELECTION@;
-  color: @SELECTION_FG@;
+flowboxchild:selected:not(:disabled):not(:drop(active)) {
+  background-color: @ITEM_SELECTION@;
+  background-image: none;
+  color: @theme_text_color;
 }
+treeview.view:selected,
+treeview.view:selected:focus,
+iconview.view:selected,
+iconview.view:selected:focus,
+treeview.view:selected:backdrop,
+iconview.view:selected:backdrop {color: @SELECTION@;}
+treeview.view:selected:not(:disabled):not(:drop(active)) {
+  border-left-color: @EDGE_POPUP@;
+  border-top-color: @EDGE_POPUP@;
+}
+treeview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+iconview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover {
+  background-color: @ITEM_SELECTION_HOVER@;
+}
+treeview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+iconview.view:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
+  background-color: @ITEM_SELECTION_ACTIVE@;
+}
+flowboxchild:selected:not(:disabled):not(:drop(active)) {
+  box-shadow: inset 0 0 0 2px @SELECTION@;
+}
+flowboxchild:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover {
+  background-color: @ITEM_SELECTION_HOVER@;
+  color: @theme_text_color;
+}
+flowboxchild:selected:not(:disabled):not(:drop(active)):not(:backdrop):active {
+  background-color: @ITEM_SELECTION_ACTIVE@;
+  color: @theme_text_color;
+}
+flowboxchild:selected:not(:disabled):not(:drop(active)):backdrop,
+treeview.view:selected:backdrop,
+iconview.view:selected:backdrop {
+  background-color: @ITEM_SELECTION_BACKDROP@;
+}
+/* Separate rose capsule and rounded blue fill, painted inside the existing row. */
+row:selected:not(:disabled):not(:drop(active)) {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_IMAGE@;
+  color: @theme_text_color;
+  background-size: 3px 60%, 3px 3px, 3px 3px,
+                   calc(100% - 14px) 100%, 7px calc(100% - 12px), 12px 12px, 12px 12px;
+  background-position: 1px 50%, 1px 20%, 1px 80%, right center,
+                       8px center, 8px top, 8px bottom;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  border-radius: 6px;
+  box-shadow: none;
+}
+row:selected:not(:disabled):not(:drop(active)):dir(rtl) {
+  background-position: calc(100% - 1px) 50%, calc(100% - 1px) 20%,
+                       calc(100% - 1px) 80%, left center,
+                       calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
+}
+row:selected:not(:disabled):not(:drop(active)):not(:backdrop):hover,
+row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
+row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_HOVER_IMAGE@;
+  color: @theme_text_color;
+}
+row:selected:not(:disabled):not(:drop(active)):not(:backdrop):active,
+row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):active {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_ACTIVE_IMAGE@;
+  color: @theme_text_color;
+}
+row:selected:not(:disabled):not(:drop(active)):backdrop {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_BACKDROP_IMAGE@;
+}
+
 /* Inset navigation, without changing row height or drag targets. */
 placessidebar.sidebar row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(:drop(active)):not(:disabled) {
   margin: 0 4px;
@@ -61,31 +137,32 @@ placessidebar.sidebar row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmar
 /* Keep persistent selection separate from pointer targeting. */
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)),
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) {
+  background-image: none;
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
+  box-shadow: none;
 }
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):dir(rtl),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):dir(rtl) {box-shadow: none;}
 row.activatable:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover,
 placessidebar.sidebar row:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover,
 .navigation-sidebar > row:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover {
   background-color: @MENU_HOVER@;
 }
-row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
-row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup,
 placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
-.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover {
+.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
+placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup,
+.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup {
+  background-image: none;
   background-color: @SELECTION_HOVER@;
   color: @SELECTION_FG@;
 }
-row.activatable:selected:not(:disabled):not(:backdrop):not(:drop(active)):active,
 placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):active,
 .navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):active {
+  background-image: none;
   background-color: @SELECTION_ACTIVE@;
   color: @SELECTION_FG@;
   box-shadow: none;
-}
-row.activatable:selected:not(:disabled):not(:drop(active)):backdrop {
-  background-color: @SELECTION@;
-  color: @SELECTION_FG@;
 }
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) label,
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label,
@@ -95,7 +172,7 @@ placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) image,
 }
 switch:checked:not(:disabled) {background-color: @ACCENT@; color: @ACCENT_FG@;}
 /* The stock checked indicators use opaque blue gradients. Keep the native
- * symbolic glyphs and geometry, but replace the actual visible fill. */
+ * symbolic glyphs, but replace the actual visible fill. */
 checkbutton check:checked:not(:disabled),
 checkbutton check:indeterminate:not(:disabled),
 radiobutton radio:checked:not(:disabled),
@@ -104,24 +181,40 @@ radiobutton radio:indeterminate:not(:disabled) {
   background-color: @ACCENT@;
   border-color: @ACCENT@;
   color: @ACCENT_FG@;
+  box-shadow: none;
+  -gtk-icon-shadow: none;
+  text-shadow: none;
 }
 checkbutton check:checked:not(:disabled):hover,
 checkbutton check:indeterminate:not(:disabled):hover,
 radiobutton radio:checked:not(:disabled):hover,
-radiobutton radio:indeterminate:not(:disabled):hover {
+radiobutton radio:indeterminate:not(:disabled):hover,
+checkbutton:hover check:checked:not(:disabled),
+checkbutton:hover check:indeterminate:not(:disabled),
+radiobutton:hover radio:checked:not(:disabled),
+radiobutton:hover radio:indeterminate:not(:disabled) {
+  background-image: none;
   background-color: @ACCENT_HOVER@;
+  color: @ACCENT_HOVER_FG@;
   border-color: @ACCENT_HOVER@;
 }
 checkbutton check:checked:not(:disabled):active,
 checkbutton check:indeterminate:not(:disabled):active,
 radiobutton radio:checked:not(:disabled):active,
-radiobutton radio:indeterminate:not(:disabled):active {
+radiobutton radio:indeterminate:not(:disabled):active,
+checkbutton:active check:checked:not(:disabled),
+checkbutton:active check:indeterminate:not(:disabled),
+radiobutton:active radio:checked:not(:disabled),
+radiobutton:active radio:indeterminate:not(:disabled) {
+  background-image: none;
   background-color: @ACCENT_ACTIVE@;
+  color: @ACCENT_ACTIVE_FG@;
   border-color: @ACCENT_ACTIVE@;
 }
 /* Keep the inactive location visible without a second solid selection. */
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop,
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop {
+  background-image: none;
   background-color: @SURFACE@;
   color: @SELECTION@;
   box-shadow: inset 3px 0 @SELECTION@;
@@ -159,19 +252,31 @@ label link:hover:not(:disabled), button.link:hover:not(:disabled),
 button.link:hover:not(:disabled) > label {color: @LINK_HOVER@;}
 label link:active:not(:disabled), button.link:active:not(:disabled),
 button.link:active:not(:disabled) > label {color: @LINK@;}
-row:selected label link:not(:disabled), row:selected button.link:not(:disabled),
-row:selected button.link:not(:disabled) > label,
-flowboxchild:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
-flowboxchild:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
-flowboxchild:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
-label:selected link:not(:disabled) {color: @SELECTION_FG@;}
-
+row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
+flowboxchild:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled) {
+  color: @CONTROL_NEUTRAL@;
+}
+label:selected link:not(:disabled) {
+  color: @SELECTION_FG@;
+}
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled) {
+  color: @SELECTION_FG@;
+}
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled),
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label,
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled),
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label {
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label,
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop label.dim-label:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label.dim-label:not(:disabled) {
   color: @SELECTION@;
 }
 
@@ -302,11 +407,15 @@ spinbutton:focus:not(.error):not(.warning):not(.flat):not(.vertical):not(:disabl
 button.suggested-action:focus:not(.flat):not(.destructive-action):not(:disabled):not(:backdrop),
 button.default:focus:not(.flat):not(.destructive-action):not(:disabled):not(:backdrop),
 button.titlebutton.close:focus:not(:disabled):not(:backdrop),
-row:selected:focus:not(:disabled):not(:backdrop),
-flowboxchild:selected:focus:not(:disabled):not(:backdrop):not(:drop(active)),
+placessidebar.sidebar row:selected:focus:not(:disabled):not(:backdrop):not(:drop(active)),
+.navigation-sidebar > row:selected:focus:not(:disabled):not(:backdrop):not(:drop(active)) {
+  outline-color: currentColor;
+}
+row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop),
+flowboxchild:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop),
 treeview.view:selected:focus:not(:disabled):not(:backdrop),
 iconview.view:selected:focus:not(:disabled):not(:backdrop) {
-  outline-color: currentColor;
+  outline-color: @FOCUS@;
 }
 /* The checked switch focus is inset over its colored fill. */
 switch:checked:focus:not(:disabled):not(:backdrop) {outline-color: @ACCENT_FG@;}
@@ -319,10 +428,12 @@ window > .titlebar:not(.flat):not(.osd):not(.selection-mode) {
 /* Floating surfaces. */
 menu, .menu, .context-menu {
   background-color: @POPUP@;
-  padding: 5px;
+  padding: 6px;
 }
 menu menuitem, .menu menuitem, .context-menu menuitem {
-  border-radius: 6px;
+  border-radius: 9px;
+  min-height: 24px;
+  padding: 4px 12px;
 }
 menu menuitem:not(:disabled):not(:backdrop):hover,
 .menu menuitem:not(:disabled):not(:backdrop):hover,
@@ -334,6 +445,9 @@ modelbutton.flat:not(:disabled):not(:backdrop):selected,
   background-color: @MENU_HOVER@;
   color: #eeeeec;
 }
+menu menuitem:not(:disabled):not(:backdrop):active,
+.menu menuitem:not(:disabled):not(:backdrop):active,
+.context-menu menuitem:not(:disabled):not(:backdrop):active,
 modelbutton.flat:not(:disabled):not(:backdrop):active,
 .menuitem.button.flat:not(:disabled):not(:backdrop):active {
   background-color: @MENU_ACTIVE@;
@@ -351,33 +465,51 @@ textview:not(:disabled) text selection {
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
 }
-/* Ordinary raised text buttons; semantic and disabled states stay native. */
-button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.toggle):not(:checked):not(:disabled):not(:backdrop) {
+/* Standard raised text and icon buttons use relative fills, as in libadwaita. */
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled),
+button.image-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled) {
   background-image: none;
-  background-color: @SURFACE@;
-  border-color: @EDGE_POPUP@;
+  background-color: alpha(currentColor, 0.10);
+  border-color: transparent;
+  box-shadow: none;
   text-shadow: none;
+  -gtk-icon-shadow: none;
 }
-button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.toggle):not(:checked):not(:disabled):not(:backdrop):hover {
-  background-color: @HOVER@;
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):hover,
+button.image-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):hover {
+  background-color: alpha(currentColor, 0.15);
 }
-button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.toggle):not(:checked):not(:disabled):not(:backdrop):active {
-  background-color: @PANEL@;
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):active,
+button.image-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):active {
+  background-color: alpha(currentColor, 0.30);
+}
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):checked,
+button.image-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):checked {
+  background-color: alpha(currentColor, 0.30);
+}
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):checked:hover,
+button.image-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):checked:hover {
+  background-color: alpha(currentColor, 0.35);
+}
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):checked:active,
+button.image-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):not(:disabled):checked:active {
+  background-color: alpha(currentColor, 0.40);
 }
 
 /* Menu buttons stay neutral while their popup is open. */
-button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop) {
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled) {
   background-image: none;
-  background-color: @SURFACE@;
-  border-color: @EDGE_POPUP@;
+  background-color: alpha(currentColor, 0.10);
+  border-color: transparent;
+  box-shadow: none;
   text-shadow: none;
 }
-button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop):hover {
-  background-color: @MENU_HOVER@;
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):hover {
+  background-color: alpha(currentColor, 0.15);
 }
-button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop):checked,
-button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):not(:backdrop):active {
-  background-color: @MENU_ACTIVE@;
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):checked,
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):not(:disabled):active {
+  background-color: alpha(currentColor, 0.30);
 }
 
 /* File chooser breadcrumbs and table headers keep their native geometry. */
@@ -445,8 +577,8 @@ scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider {
   border-color: @DEEP@;
   box-shadow: inset 0 0 0 1px @DEEP@;
 }
-scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:hover {background-color: #ffffff;}
-scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:active {background-color: @CONTROL_NEUTRAL@;}
+scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:hover {background-image: none; background-color: #ffffff;}
+scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:active {background-image: none; background-color: @CONTROL_NEUTRAL@;}
 switch:not(:checked):not(:disabled) {
   background-image: none;
   background-color: @MENU_HOVER@;
@@ -484,4 +616,246 @@ window.csd:not(.popup):not(.solid-csd):not(.ssd):not(.maximized):not(.fullscreen
 }
 window.csd:not(.popup):not(.solid-csd):not(.ssd):not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) > decoration:backdrop {
   box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0,0,0,0.2), 0 0 0 1px @EDGE_INACTIVE@;
+}
+
+/* Standalone controls follow libadwaita's 9px form and 34px standard height.
+ * Retain linked seams, circular controls, special entry states and native glyphs. */
+:not(.linked) > button.text-button:not(.flat):not(.titlebutton):not(.circular):not(.pill):not(.osd):not(.color):not(.font):not(.combo):not(.toggle) {
+  border-radius: 9px;
+  padding-left: 16px;
+  padding-right: 16px;
+  font-weight: bold;
+}
+:not(.linked) > button.image-button:not(.flat):not(.titlebutton):not(.circular):not(.pill):not(.osd):not(.color):not(.font):not(.combo):not(.popup) {
+  border-radius: 9px;
+}
+:not(.linked) > entry:not(.flat):not(.osd) {
+  border-radius: 9px;
+}
+entry:not(.flat):not(.osd):not(.error):not(.warning):not(:disabled):not(:drop(active)) {
+  background-image: none;
+  background-color: alpha(currentColor, 0.10);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+entry:not(.flat):not(.osd):not(.error):not(.warning):not(:disabled):not(:backdrop):not(:drop(active)):focus {
+  border-color: @FOCUS@;
+  box-shadow: inset 0 0 0 1px @FOCUS@;
+}
+/* Destructive actions use rose ink and the same translucent treatments as
+ * libadwaita, rather than GTK3's compiled dark-red gradients. */
+button.destructive-action:not(.osd):not(:disabled) {
+  color: @ERROR@;
+  background-image: none;
+  background-color: alpha(@ERROR@, 0.15);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button.destructive-action:not(.osd):not(:disabled):hover {background-color: alpha(@ERROR@, 0.20);}
+button.destructive-action:not(.osd):not(:disabled):active,
+button.destructive-action:not(.osd):not(:disabled):checked {background-color: alpha(@ERROR@, 0.35);}
+button.destructive-action:not(.osd):not(:disabled):checked:hover {background-color: alpha(@ERROR@, 0.40);}
+button.destructive-action:not(.osd):not(:disabled):checked:active {background-color: alpha(@ERROR@, 0.45);}
+button.destructive-action.flat:not(.osd):not(:disabled) {background-color: transparent;}
+button.destructive-action.flat:not(.osd):not(:disabled):hover {background-color: alpha(@ERROR@, 0.07);}
+button.destructive-action.flat:not(.osd):not(:disabled):active {background-color: alpha(@ERROR@, 0.16);}
+button.destructive-action.flat:not(.osd):not(:disabled):checked {background-color: alpha(@ERROR@, 0.10);}
+button.destructive-action.flat:not(.osd):not(:disabled):checked:hover {background-color: alpha(@ERROR@, 0.13);}
+button.destructive-action.flat:not(.osd):not(:disabled):checked:active {background-color: alpha(@ERROR@, 0.19);}
+/* Match the reference's 20px check indicators and 6px checkbox corners.
+ * Do not change menu ornaments or content-view selection controls. */
+checkbutton:not(.selection-mode) check,
+radiobutton radio {
+  min-width: 18px;
+  min-height: 18px;
+  border-width: 1px;
+}
+checkbutton:not(.selection-mode) check {border-radius: 6px;}
+radiobutton radio {border-radius: 50%;}
+checkbutton:not(.selection-mode) check:not(:checked):not(:indeterminate):not(:disabled),
+radiobutton radio:not(:checked):not(:indeterminate):not(:disabled) {
+  background-image: none;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px alpha(currentColor, 0.15);
+}
+checkbutton:not(.selection-mode):hover check:not(:checked):not(:indeterminate):not(:disabled),
+radiobutton:hover radio:not(:checked):not(:indeterminate):not(:disabled) {
+  box-shadow: inset 0 0 0 2px alpha(currentColor, 0.20);
+}
+checkbutton:not(.selection-mode):active check:not(:checked):not(:indeterminate):not(:disabled),
+radiobutton:active radio:not(:checked):not(:indeterminate):not(:disabled) {
+  background-color: alpha(currentColor, 0.25);
+  box-shadow: none;
+}
+/* GtkSwitch has a 1px border and a negative handle margin in GTK3.
+ * Account for both when matching the reference's 20px handle and 3px inset. */
+switch {padding: 2px;}
+switch slider {
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+}
+switch:not(:disabled) slider {
+  box-shadow: 0 2px 4px rgba(0,0,6,0.2);
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+switch:not(:disabled):hover slider,
+switch:not(:disabled):active slider,
+switch:not(:disabled):backdrop slider {background-image: none;}
+switch:not(:disabled):not(:checked):hover slider,
+switch:not(:disabled):not(:checked):active slider {background-color: @CONTROL_NEUTRAL@;}
+/* Level meters are not progress indicators: retain warning and full states. */
+levelbar trough {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  border-width: 0;
+}
+levelbar block {border-width: 0;}
+levelbar.horizontal block {min-height: 8px;}
+levelbar.vertical block {min-width: 8px;}
+levelbar:not(.discrete) block {border-radius: 99px;}
+levelbar:not(:disabled) block:not(.empty) {background-color: @ACCENT@;}
+levelbar:not(:disabled) block.low {background-color: @WARNING@;}
+levelbar:not(:disabled) block.full {background-color: @SUCCESS@;}
+levelbar:not(:disabled) block.empty {background-color: alpha(currentColor, 0.15);}
+
+/* Rounded track ends and a 24 x 18px capsule on unmarked standard scales.
+ * GTK3 includes the 1px border in the measured thumb and track. */
+progressbar:not(.osd):not(:disabled) trough,
+progressbar:not(.osd):not(:disabled) trough:not(.empty) progress,
+scale:not(.color):not(:disabled):not(.fine-tune) trough,
+scale:not(.color):not(:disabled):not(.fine-tune) highlight,
+scale:not(.color):not(:disabled):not(.fine-tune) fill {
+  border-radius: 99px;
+}
+scale:not(.color):not(:disabled) fill {background-color: @BORDER@; border-color: @BORDER@;}
+scale.horizontal:not(.color):not(.fine-tune):not(.marks-before):not(.marks-after) slider {
+  min-width: 22px;
+  min-height: 16px;
+  margin: -7px 0;
+  border-radius: 99px;
+}
+scale.vertical:not(.color):not(.fine-tune):not(.marks-before):not(.marks-after) slider {
+  min-width: 16px;
+  min-height: 22px;
+  margin: 0 -7px;
+  border-radius: 99px;
+}
+scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:backdrop {background-image: none;}
+
+/* Disabled controls keep their size and semantic role; the native dimming
+ * of labels and ordinary inactive controls remains intact. */
+scale.horizontal:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-height: 4px;}
+scale.vertical:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-width: 4px;}
+progressbar.horizontal:not(.osd):disabled trough,
+progressbar.horizontal:not(.osd):disabled trough:not(.empty) progress {min-height: 6px;}
+progressbar.vertical:not(.osd):disabled trough,
+progressbar.vertical:not(.osd):disabled trough:not(.empty) progress {min-width: 6px;}
+progressbar:not(.osd):disabled trough,
+progressbar:not(.osd):disabled trough:not(.empty) progress,
+scale:not(.color):disabled:not(.fine-tune) trough,
+scale:not(.color):disabled:not(.fine-tune) highlight {border-radius: 99px;}
+progressbar:not(.osd):disabled trough:not(.empty) progress,
+scale:not(.color):disabled highlight {
+  background-image: none;
+  background-color: alpha(@LEVEL@, 0.50);
+  border-color: transparent;
+}
+checkbutton check:checked:disabled,
+checkbutton check:indeterminate:disabled,
+radiobutton radio:checked:disabled,
+radiobutton radio:indeterminate:disabled {
+  background-image: none;
+  background-color: alpha(@ACCENT@, 0.50);
+  border-color: transparent;
+  color: @ACCENT_FG@;
+  box-shadow: none;
+  -gtk-icon-shadow: none;
+}
+switch:checked:disabled {
+  background-image: none;
+  background-color: alpha(@ACCENT@, 0.50);
+  border-color: transparent;
+}
+switch:checked:disabled slider {
+  background-image: none;
+  background-color: @ACCENT_FG@;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Disabled controls use the same material and semantic colors, at half strength. */
+button.text-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):disabled,
+button.image-button:not(.flat):not(.link):not(.suggested-action):not(.default):not(.destructive-action):not(.titlebutton):not(.osd):not(.color):not(.font):not(.combo):not(.popup):disabled,
+button.popup:not(.flat):not(.suggested-action):not(.destructive-action):disabled,
+entry:not(.flat):not(.osd):not(.error):not(.warning):disabled {
+  background-image: none;
+  background-color: alpha(#ffffff, 0.05);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button.suggested-action:not(.flat):not(.destructive-action):not(.osd):disabled,
+button.default:not(.flat):not(.destructive-action):not(.osd):disabled {
+  background-image: none;
+  background-color: alpha(@ACCENT@, 0.50);
+  color: @ACCENT_FG@;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button.destructive-action:not(.osd):disabled {
+  color: alpha(@ERROR@, 0.50);
+  background-image: none;
+  background-color: alpha(@ERROR@, 0.075);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button.destructive-action.flat:not(.osd):disabled {background-color: transparent;}
+checkbutton:not(.selection-mode) check:not(:checked):not(:indeterminate):disabled,
+radiobutton radio:not(:checked):not(:indeterminate):disabled {
+  background-image: none;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px alpha(#ffffff, 0.075);
+}
+switch:not(:checked):disabled {
+  background-image: none;
+  background-color: alpha(@MENU_HOVER@, 0.50);
+  border-color: transparent;
+}
+switch:not(:checked):disabled slider,
+scale:not(.color):not(.marks-before):not(.marks-after):disabled slider {
+  background-image: none;
+  background-color: alpha(@CONTROL_NEUTRAL@, 0.50);
+  border-color: transparent;
+  box-shadow: none;
+}
+levelbar:disabled block:not(.empty) {background-color: alpha(@ACCENT@, 0.50);}
+levelbar:disabled block.low {background-color: alpha(@WARNING@, 0.50);}
+levelbar:disabled block.full {background-color: alpha(@SUCCESS@, 0.50);}
+levelbar:disabled block.empty {background-color: alpha(#ffffff, 0.075);}
+scale:not(.color):disabled trough {
+  background-image: none;
+  background-color: alpha(@TRACK@, 0.50);
+  border-color: transparent;
+  box-shadow: none;
+}
+progressbar:not(.osd):disabled trough,
+scale:not(.color):disabled fill {
+  background-image: none;
+  background-color: alpha(@BORDER@, 0.50);
+  border-color: transparent;
+  box-shadow: none;
 }
