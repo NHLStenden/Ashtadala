@@ -8981,15 +8981,15 @@
        opacity=".65"
        id="path1857" />
     <rect
-       x="49"
+       x="59.6667"
        y="183.3333"
-       width="244"
+       width="233.3333"
        height="38"
        rx="8"
        fill="#232a40"
        id="rect117" />
     <path
-       d="M53 189.3333 V215.3333"
+       d="M52.3333 192.9333 V211.7333"
        fill="none"
        stroke="#ee8dac"
        stroke-width="4"
@@ -8997,21 +8997,21 @@
        id="inactive-navigation-edge" />
     <g
        id="home-sidebar"
-       transform="translate(62 192.3333)"
+       transform="translate(70.3333 192.3333)"
        shape-rendering="crispEdges">
       <path
          d="M2 9 L10 2 L18 9 M5 8 V17 H9 V12 H11 V17 H15 V8"
          fill="none"
-         stroke="#ee8dac"
+         stroke="#ffffff"
          stroke-width="2"
          stroke-linejoin="round"
          stroke-linecap="round"
          id="inactive-home-symbol" />
     </g>
     <text
-       x="89"
+       x="97.3333"
        y="208.7333"
-       fill="#ee8dac"
+       fill="#ffffff"
        font-size="18"
        font-weight="400"
        font-family="Cantarell, 'Noto Sans', sans-serif"
@@ -9519,7 +9519,7 @@
        cx="1449.5"
        cy="421.5"
        r="10.7"
-       fill="#13161e"
+       fill="#ffffff"
        id="circle228" />
     <path
        d="M830.6666666666666 450.66666666666663 H1478.0"
@@ -9629,7 +9629,7 @@
        cx="1428"
        cy="681.5"
        r="10.7"
-       fill="#b7bdce"
+       fill="#ffffff"
        id="circle234" />
     <text
        x="830.6667"
@@ -10005,49 +10005,49 @@
        transform="translate(5.3333 -2.6667) " />
     <rect
        x="1630.6667"
-       y="132"
+       y="133.3333"
        width="384.0"
-       height="8"
-       rx="4"
+       height="5.3333"
+       rx="2.6667"
        fill="#6c748a"
        id="rect267" />
     <rect
        x="1630.6667"
-       y="132"
+       y="133.3333"
        width="141.3333"
-       height="8"
-       rx="4"
+       height="5.3333"
+       rx="2.6667"
        fill="#90c970"
        id="rect268"
        style="fill:#90c970;fill-opacity:1" />
     <circle
        cx="1772.0"
        cy="136.0"
-       r="9.3333"
-       fill="#f8f5f7"
+       r="13.3333"
+       fill="#b7bdce"
        id="circle268" />
     <rect
        x="1630.6667"
-       y="177.3333"
+       y="178.6666"
        width="384.0"
-       height="8"
-       rx="4"
+       height="5.3333"
+       rx="2.6667"
        fill="#6c748a"
        id="rect269" />
     <rect
        x="1630.6667"
-       y="177.3333"
+       y="178.6666"
        width="118.6667"
-       height="8"
-       rx="4"
+       height="5.3333"
+       rx="2.6667"
        fill="#90c970"
        id="rect270"
        style="fill:#90c970;fill-opacity:1" />
     <circle
        cx="1749.3333"
        cy="181.3333"
-       r="9.3333"
-       fill="#f8f5f7"
+       r="13.3333"
+       fill="#b7bdce"
        id="circle270" />
     <rect
        x="1584"

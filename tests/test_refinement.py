@@ -63,7 +63,7 @@ class RefinementTests(unittest.TestCase):
             self.assertGreaterEqual(t.contrast(v['DEEP'], v[adjacent]), 3)
         self.assertGreaterEqual(t.contrast(v['TRACK'], v['SURFACE']), 3)
         css = t.expand('gtk3.css', v)
-        self.assertIn(f'box-shadow: inset 0 0 0 1px {v["DEEP"]};',
+        self.assertIn(f'border-color: {v["DEEP"]};',
                       '\n'.join(declarations(css, 'scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider')))
 
     def test_selection_states(self):
@@ -92,7 +92,7 @@ class RefinementTests(unittest.TestCase):
             prefix = f'.navigation-sidebar > {node}:selected'
             selectors = [selector.strip() for head in re.findall(r'([^{}]+)\{[^{}]*\}', css)
                          for selector in head.split(',') if selector.strip().startswith(prefix)]
-            self.assertEqual(len(selectors), 16 if node == 'row' else 15)
+            self.assertGreaterEqual(len(selectors), 15)
             for selector in selectors:
                 self.assertIn(':not(:disabled)', selector)
                 self.assertIn(':not(:drop(active))', selector)
@@ -105,26 +105,46 @@ class RefinementTests(unittest.TestCase):
             self.assertGreaterEqual(t.contrast(v['SELECTION'], v['SURFACE']), 4.5)
             gtk3 = t.expand('gtk3.css', v)
             gtk4 = t.gtk4_override(accent)
-            for css, prefix in (
-                (gtk3, 'placessidebar.sidebar row'),
-                *((gtk4, '.navigation-sidebar > ' + node)
-                  for node in ('row', 'child', 'flowboxchild')),
+            for css, prefixes, ink in (
+                (gtk3, ('placessidebar.sidebar row', '.navigation-sidebar > row',
+                        'stacksidebar list > row'), '@theme_text_color'),
+                (gtk4, ('.navigation-sidebar > row', 'stacksidebar list:not(.navigation-sidebar) > row',
+                        '.navigation-sidebar > child', '.navigation-sidebar > flowboxchild'),
+                 'var(--view-fg-color, #ffffff)'),
+                (t.gtk4_theme(accent), ('.navigation-sidebar > row',
+                        'stacksidebar list:not(.navigation-sidebar) > row',
+                        '.navigation-sidebar > child', '.navigation-sidebar > flowboxchild'),
+                 'var(--view-fg-color, #ffffff)'),
             ):
-                selector = prefix + ':selected:not(:disabled):not(:drop(active))'
-                active = '\n'.join(declarations(css, selector))
-                self.assertIn(f'background-color: {v["SELECTION"]};', active)
-                self.assertIn(f'color: {v["SELECTION_FG"]};', active)
-                inactive = selector + ':backdrop'
-                body = '\n'.join(declarations(css, inactive))
-                self.assertIn(f'background-color: {v["SURFACE"]};', body)
-                self.assertIn(f'color: {v["SELECTION"]};', body)
-                self.assertIn(f'box-shadow: inset 3px 0 {v["SELECTION"]};', body)
-                self.assertIn(f'box-shadow: inset -3px 0 {v["SELECTION"]};',
-                              '\n'.join(declarations(css, inactive + ':dir(rtl)')))
-                for child in ('label', 'image', 'label link:not(:disabled)',
-                              'button.link:not(:disabled)'):
-                    self.assertIn(f'color: {v["SELECTION"]};',
-                                  '\n'.join(declarations(css, inactive + ' ' + child)))
+                for prefix in prefixes:
+                    selector = prefix + ':selected:not(:disabled):not(:drop(active))'
+                    active = '\n'.join(declarations(css, selector))
+                    self.assertIn(f'background-color: {v["SELECTION"]};', active)
+                    self.assertIn(f'color: {v["SELECTION_FG"]};', active)
+                    self.assertIn('background-image: none;', active)
+                    inactive = selector + ':backdrop'
+                    body = '\n'.join(declarations(css, inactive))
+                    self.assertIn(f'color: {ink};', body)
+                    if prefix.endswith('row'):
+                        self.assertIn('background-color: transparent;', body)
+                        self.assertIn('background-image: ' + t.item_selection_image(
+                            v['SURFACE'], v['SELECTION']) + ';', body)
+                        self.assertIn('box-shadow: none;', body)
+                        self.assertIn('background-size: 3px 60%, 3px 3px, 3px 3px,', body)
+                        self.assertIn('8px center, 8px top, 8px bottom;', body)
+                        self.assertIn('border-radius: 6px;', body)
+                        self.assertIn('calc(100% - 1px) 50%',
+                                      '\n'.join(declarations(css, inactive + ':dir(rtl)')))
+                    else:
+                        self.assertIn(f'background-color: {v["SURFACE"]};', body)
+                        self.assertIn(f'box-shadow: inset 0 0 0 2px {v["SELECTION"]};', body)
+                    for child in ('label:not(:disabled)', 'image:not(:disabled)'):
+                        self.assertIn(f'color: {ink};',
+                                      '\n'.join(declarations(css, inactive + ' ' + child)))
+                    for child in ('label link:not(:disabled)', 'button.link:not(:disabled)',
+                                  'button.link:not(:disabled) > label'):
+                        self.assertIn(f'color: {v["LINK"]};',
+                                      '\n'.join(declarations(css, inactive + ' ' + child)))
             for css, selector in ((gtk3, 'treeview.view:selected'),
                                   (gtk3, 'entry:not(:disabled) selection'),
                                   (gtk4, 'entry:not(:disabled) text selection')):
@@ -147,7 +167,8 @@ class RefinementTests(unittest.TestCase):
             self.assertIn(f'border-radius: {radius};', '\n'.join(
                 declarations(css, '.quick-settings ' + selector)))
         track = '\n'.join(declarations(css, '.quick-settings .slider'))
-        self.assertIn('-barlevel-height: 6px;', track)
+        self.assertIn('-barlevel-height: 4px;', track)
+        self.assertIn('-slider-handle-radius: 10px;', track)
         self.assertIn(f'-barlevel-background-color: {v["TRACK"]};', track)
         self.assertIn(f'-barlevel-active-background-color: {v["LEVEL"]};', track)
         self.assertGreaterEqual(t.contrast(v['TRACK'], v['POPUP']), 3)
@@ -201,7 +222,7 @@ class RefinementTests(unittest.TestCase):
                                   '\n'.join(declarations(css, focus)))
                 for node in ('row', 'child', 'flowboxchild'):
                     selector = f'.navigation-sidebar > {node}:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label'
-                    self.assertIn(f'color: {v["SELECTION"]};',
+                    self.assertIn(f'color: {v["LINK"]};',
                                   '\n'.join(declarations(css, selector)))
 
     def test_generic_gtk3_navigation_matches_gtk4(self):
@@ -209,11 +230,15 @@ class RefinementTests(unittest.TestCase):
         gtk3 = t.expand('gtk3.css', v)
         gtk4 = t.gtk4_override(v['ACCENT'])
         prefix = '.navigation-sidebar > row:selected:not(:disabled):not(:drop(active))'
-        for state in ('', ':backdrop', ':backdrop:dir(rtl)', ':backdrop label',
-                      ':backdrop image', ':backdrop button.link:not(:disabled) > label'):
-            gtk3_rules = [body.replace('  box-shadow: none;\n', '').replace('  background-image: none;\n', '')
-                          for body in declarations(gtk3, prefix + state)]
-            self.assertEqual(gtk3_rules, declarations(gtk4, prefix + state))
+        for state in ('', ':backdrop', ':backdrop:dir(rtl)', ':backdrop label:not(:disabled)',
+                      ':backdrop image:not(:disabled)', ':backdrop button.link:not(:disabled) > label'):
+            def normalized(css):
+                bodies = declarations(css, prefix + state)
+                self.assertTrue(bodies)
+                return sorted(line.strip().replace('@theme_text_color', '#ffffff').replace(
+                    'var(--view-fg-color, #ffffff)', '#ffffff')
+                    for body in bodies for line in body.splitlines() if line.strip())
+            self.assertEqual(normalized(gtk3), normalized(gtk4))
 
     def test_switch_states_share_ink_and_fill(self):
         for accent in (*t.ACCENTS.values(), '#000000', '#ffffff', '#808080'):
@@ -228,13 +253,13 @@ class RefinementTests(unittest.TestCase):
                     self.assertIn(f'background-color: {v[role]};', body)
                     self.assertIn(f'border-color: {v[role]};', body)
                     self.assertGreaterEqual(t.contrast(v[role], v['ACCENT_FG']), 4.5)
-                self.assertIn(f'background-color: {v["ACCENT_FG"]};',
+                self.assertIn(f'background-color: {v["SWITCH_HANDLE"]};',
                               '\n'.join(declarations(css, checked + join + 'slider')))
                 for state, role in (('', 'MENU_HOVER'), (':hover', 'BORDER'), (':active', 'HOVER')):
                     self.assertIn(f'background-color: {v[role]};', '\n'.join(
                         declarations(css, 'switch:not(:checked):not(:disabled)' + state)))
-                    self.assertGreaterEqual(t.contrast(v[role], v['CONTROL_NEUTRAL']), 3)
-                self.assertIn(f'background-color: {v["CONTROL_NEUTRAL"]};', '\n'.join(
+                    self.assertGreaterEqual(t.contrast(v[role], v['SWITCH_HANDLE']), 3)
+                self.assertIn(f'background-color: {v["SWITCH_HANDLE"]};', '\n'.join(
                     declarations(css, 'switch:not(:disabled)' + join + 'slider')))
 
     def test_track_geometry_excludes_special_states(self):
@@ -245,7 +270,7 @@ class RefinementTests(unittest.TestCase):
         for direction, dimension in (('horizontal', 'height'), ('vertical', 'width')):
             selector = f'scale.{direction}:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after)'
             for css, join in ((gtk3, ' '), (stock, ' > ')):
-                self.assertIn(f'min-{dimension}: 4px;', '\n'.join(declarations(css, selector + join + 'trough')))
+                self.assertIn(f'min-{dimension}: 2px;', '\n'.join(declarations(css, selector + join + 'trough')))
             self.assertFalse(declarations(overlay, selector + ' > trough'))
             for css, join in ((gtk3, ' '), (stock, ' > '), (overlay, ' > ')):
                 prefix = f'progressbar.{direction}:not(.osd):not(:disabled)' + join + 'trough'

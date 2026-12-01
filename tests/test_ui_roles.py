@@ -42,7 +42,7 @@ class WidgetRoleTests(unittest.TestCase):
         stock = files['gtk-4.0/gtk.css'].decode()
         user = t.gtk4_override('#fb996c')
         for rule in ('window.background {background-color: #181c29;}',
-                     'scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-height: 4px;}'):
+                     'scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-height: 2px;}'):
             self.assertIn(rule, stock)
             self.assertNotIn(rule, user)
 

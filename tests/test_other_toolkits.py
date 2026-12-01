@@ -34,9 +34,9 @@ class OtherToolkitTests(unittest.TestCase):
             ('levelbar.horizontal block', ('min-height: 8px;',)),
             ('levelbar.vertical block', ('min-width: 8px;',)),
             ('scale.horizontal:not(.color):not(.fine-tune):not(.marks-before):not(.marks-after) slider',
-             ('min-width: 22px;', 'min-height: 16px;', 'margin: -7px 0;', 'border-radius: 99px;')),
+             ('min-width: 18px;', 'min-height: 18px;', 'margin: -9px;', 'border-radius: 99px;')),
             ('scale.vertical:not(.color):not(.fine-tune):not(.marks-before):not(.marks-after) slider',
-             ('min-width: 16px;', 'min-height: 22px;', 'margin: 0 -7px;', 'border-radius: 99px;')),
+             ('min-width: 18px;', 'min-height: 18px;', 'margin: -9px;', 'border-radius: 99px;')),
         ):
             body = '\n'.join(declarations(css, selector))
             for prop in props:
@@ -51,13 +51,13 @@ class OtherToolkitTests(unittest.TestCase):
                 ('switch:not(:checked):disabled', 'MENU_HOVER'),
                 ('checkbutton check:checked:disabled', 'ACCENT'),
                 ('radiobutton radio:checked:disabled', 'ACCENT'),
-                ('levelbar:disabled block:not(.empty)', 'ACCENT'),
+                ('levelbar:disabled block:not(.empty)', 'LEVEL'),
                 ('levelbar:disabled block.low', 'WARNING'),
                 ('levelbar:disabled block.full', 'SUCCESS'),
                 ('scale:not(.color):disabled trough', 'TRACK'),
                 ('scale:not(.color):disabled highlight', 'LEVEL'),
                 ('progressbar:not(.osd):disabled trough', 'BORDER'),
-                ('progressbar:not(.osd):disabled trough:not(.empty) progress', 'LEVEL'),
+                ('progressbar:disabled trough:not(.empty) progress', 'PROGRESS'),
             ):
                 self.assertIn(f'background-color: alpha({v[role]}, 0.50);',
                               '\n'.join(declarations(css, selector)), selector)

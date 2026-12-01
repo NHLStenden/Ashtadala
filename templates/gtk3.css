@@ -18,7 +18,8 @@ window.background, dialog.background {background-color: @BG@;}
 headerbar, .titlebar {background-color: @PANEL@;}
 headerbar:backdrop, .titlebar:backdrop {background-color: @BG@;}
 textview text, treeview.view, iconview.view, list, list:backdrop {background-color: @DEEP@;}
-placessidebar.sidebar list, placessidebar.sidebar list:backdrop {background-color: @PANEL@;}
+placessidebar.sidebar list, placessidebar.sidebar list:backdrop,
+stacksidebar list, stacksidebar list:backdrop {background-color: @PANEL@;}
 /* Clear Adwaita's blue gradient on enabled suggested buttons. */
 button.suggested-action:not(.flat):not(.destructive-action):not(:disabled),
 button.default:not(.flat):not(.destructive-action):not(:disabled) {
@@ -90,6 +91,18 @@ treeview.view:selected:backdrop,
 iconview.view:selected:backdrop {
   background-color: @ITEM_SELECTION_BACKDROP@;
 }
+/* Keep row contents 8px inside the blue surface, including when unselected.
+ * GTK3 list rows normally have only 2px padding. Preserve native sidebar
+ * and bookmark drag geometry. */
+list:not(.navigation-sidebar) > row:dir(ltr) {padding-left: 16px;}
+list:not(.navigation-sidebar) > row:dir(rtl) {padding-right: 16px;}
+placessidebar list:not(.navigation-sidebar) > row:dir(ltr) {padding-left: 0;}
+placessidebar list:not(.navigation-sidebar) > row:dir(rtl) {padding-right: 0;}
+placessidebar list:not(.navigation-sidebar) > row.sidebar-placeholder-row:dir(ltr) {padding-left: 8px;}
+placessidebar list:not(.navigation-sidebar) > row.sidebar-placeholder-row:dir(rtl) {padding-right: 8px;}
+stacksidebar list:not(.navigation-sidebar) > row:dir(ltr) {padding-left: 4px;}
+stacksidebar list:not(.navigation-sidebar) > row:dir(rtl) {padding-right: 4px;}
+
 /* Separate rose capsule and rounded blue fill, painted inside the existing row. */
 row:selected:not(:disabled):not(:drop(active)) {
   background-color: transparent;
@@ -133,32 +146,39 @@ placessidebar.sidebar row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmar
   margin: 0 4px;
   border-radius: 6px;
 }
-.navigation-sidebar > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(:disabled):not(:drop(active)) {border-radius: 6px;}
+.navigation-sidebar > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(:disabled):not(:drop(active)),
+stacksidebar list > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(:disabled):not(:drop(active)) {border-radius: 6px;}
 /* Keep persistent selection separate from pointer targeting. */
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)),
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) {
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)) {
   background-image: none;
   background-color: @SELECTION@;
   color: @SELECTION_FG@;
   box-shadow: none;
 }
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):dir(rtl),
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):dir(rtl) {box-shadow: none;}
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):dir(rtl),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):dir(rtl) {box-shadow: none;}
 row.activatable:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover,
 placessidebar.sidebar row:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover,
-.navigation-sidebar > row:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover {
+.navigation-sidebar > row:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover ,
+stacksidebar list > row:not(:selected):not(:disabled):not(:backdrop):not(:drop(active)):hover {
   background-color: @MENU_HOVER@;
 }
 placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
 .navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
+stacksidebar list > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):hover,
 placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup,
-.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup {
+.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup ,
+stacksidebar list > row:selected:not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup {
   background-image: none;
   background-color: @SELECTION_HOVER@;
   color: @SELECTION_FG@;
 }
 placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(active)):active,
-.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):active {
+.navigation-sidebar > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):active ,
+stacksidebar list > row:selected:not(:disabled):not(:backdrop):not(:drop(active)):active {
   background-image: none;
   background-color: @SELECTION_ACTIVE@;
   color: @SELECTION_FG@;
@@ -166,8 +186,10 @@ placessidebar.sidebar row:selected:not(:disabled):not(:backdrop):not(:drop(activ
 }
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) label,
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label,
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)) label,
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) image,
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) image {
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) image ,
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)) image {
   color: @SELECTION_FG@;
 }
 switch:checked:not(:disabled) {background-color: @ACCENT@; color: @ACCENT_FG@;}
@@ -211,23 +233,64 @@ radiobutton:active radio:indeterminate:not(:disabled) {
   color: @ACCENT_ACTIVE_FG@;
   border-color: @ACCENT_ACTIVE@;
 }
-/* Keep the inactive location visible without a second solid selection. */
+/* Reserve the leading marker gutter in every navigation state.
+ * PlacesSidebar already supplies its own inset through the revealer. */
+.navigation-sidebar > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(ltr) {
+  padding-left: 16px;
+}
+stacksidebar list > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(ltr) {
+  padding-left: 10px;
+}
+placessidebar .navigation-sidebar > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(ltr) {
+  padding-left: 0;
+}
+stacksidebar list:not(.navigation-sidebar) > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(ltr) {
+  padding-left: 10px;
+}
+.navigation-sidebar > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(rtl) {
+  padding-right: 16px;
+}
+stacksidebar list > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(rtl) {
+  padding-right: 10px;
+}
+placessidebar .navigation-sidebar > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(rtl) {
+  padding-right: 0;
+}
+stacksidebar list:not(.navigation-sidebar) > row:not(.sidebar-placeholder-row):not(.sidebar-new-bookmark-row):not(.separator):dir(rtl) {
+  padding-right: 10px;
+}
+
+/* Inactive navigation uses the detached rose marker and a raised blue surface. */
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop,
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop {
-  background-image: none;
-  background-color: @SURFACE@;
-  color: @SELECTION@;
-  box-shadow: inset 3px 0 @SELECTION@;
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop,
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop {
+  background-color: transparent;
+  background-image: @ITEM_SELECTION_IMAGE@;
+  color: @theme_text_color;
+  background-size: 3px 60%, 3px 3px, 3px 3px,
+                   calc(100% - 14px) 100%, 7px calc(100% - 12px), 12px 12px, 12px 12px;
+  background-position: 1px 50%, 1px 20%, 1px 80%, right center,
+                       8px center, 8px top, 8px bottom;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  border-radius: 6px;
+  box-shadow: none;
 }
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop:dir(rtl),
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop:dir(rtl) {
-  box-shadow: inset -3px 0 @SELECTION@;
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop:dir(rtl),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop:dir(rtl) {
+  background-position: calc(100% - 1px) 50%, calc(100% - 1px) 20%,
+                       calc(100% - 1px) 80%, left center,
+                       calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
 }
-placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop label,
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label,
-placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop image,
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop image {
-  color: @SELECTION@;
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop label:not(:disabled),
+placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop image:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label:not(:disabled),
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop image:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop label:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop image:not(:disabled) {
+  color: @theme_text_color;
 }
 /* Adjustable levels and task progress share the green level hue. */
 scale:not(.color):not(:disabled) highlight {background-image: none; background-color: @LEVEL@; border-color: @LEVEL@;}
@@ -264,9 +327,13 @@ placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) button.link
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)) label link:not(:disabled),
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled),
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled) {
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)) button.link:not(:disabled) > label,
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)) label.dim-label:not(:disabled) {
   color: @SELECTION_FG@;
 }
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
@@ -275,9 +342,15 @@ placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop bu
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled),
 .navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label,
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop label link:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop button.link:not(:disabled) > label {
+  color: @LINK@;
+}
 placessidebar.sidebar row:selected:not(:disabled):not(:drop(active)):backdrop label.dim-label:not(:disabled),
-.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label.dim-label:not(:disabled) {
-  color: @SELECTION@;
+.navigation-sidebar > row:selected:not(:disabled):not(:drop(active)):backdrop label.dim-label:not(:disabled),
+stacksidebar list > row:selected:not(:disabled):not(:drop(active)):backdrop label.dim-label:not(:disabled) {
+  color: @CONTROL_NEUTRAL@;
 }
 
 /* Ashtadala diagnostic colors retain their meanings across accents. */
@@ -408,7 +481,8 @@ button.suggested-action:focus:not(.flat):not(.destructive-action):not(:disabled)
 button.default:focus:not(.flat):not(.destructive-action):not(:disabled):not(:backdrop),
 button.titlebutton.close:focus:not(:disabled):not(:backdrop),
 placessidebar.sidebar row:selected:focus:not(:disabled):not(:backdrop):not(:drop(active)),
-.navigation-sidebar > row:selected:focus:not(:disabled):not(:backdrop):not(:drop(active)) {
+.navigation-sidebar > row:selected:focus:not(:disabled):not(:backdrop):not(:drop(active)),
+stacksidebar list > row:selected:focus:not(:disabled):not(:backdrop):not(:drop(active)) {
   outline-color: currentColor;
 }
 row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop),
@@ -551,9 +625,9 @@ treeview.view header button:not(:disabled):not(:backdrop):active {
   color: #eeeeec;
 }
 
-/* A modest track weight; keep scale handles, marks and OSD sizing native. */
-scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-height: 4px;}
-scale.vertical:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-width: 4px;}
+/* Match the released libadwaita 1.10 standard track; keep marks and OSD sizing native. */
+scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-height: 2px;}
+scale.vertical:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-width: 2px;}
 progressbar.horizontal:not(.osd):not(:disabled) trough,
 progressbar.horizontal:not(.osd):not(:disabled) trough:not(.empty) progress {min-height: 6px;}
 progressbar.vertical:not(.osd):not(:disabled) trough,
@@ -565,7 +639,7 @@ progressbar:not(.osd):not(:disabled) trough {
   border-color: @BORDER@;
 }
 
-/* A dark inset edge separates the thumb from both track colors. */
+/* A dark border and slight shadow separate the thumb from both track colors. */
 scale:not(.color):not(:disabled) trough {
   background-image: none;
   background-color: @TRACK@;
@@ -575,10 +649,10 @@ scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider {
   background-image: none;
   background-color: @CONTROL_NEUTRAL@;
   border-color: @DEEP@;
-  box-shadow: inset 0 0 0 1px @DEEP@;
+  box-shadow: 0 2px 4px rgba(0,0,6,0.2);
 }
 scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:hover {background-image: none; background-color: #ffffff;}
-scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:active {background-image: none; background-color: @CONTROL_NEUTRAL@;}
+scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:active {background-image: none; background-color: #ffffff;}
 switch:not(:checked):not(:disabled) {
   background-image: none;
   background-color: @MENU_HOVER@;
@@ -586,7 +660,7 @@ switch:not(:checked):not(:disabled) {
 }
 switch:not(:disabled) slider {
   background-image: none;
-  background-color: @CONTROL_NEUTRAL@;
+  background-color: @SWITCH_HANDLE@;
   border-color: @BG@;
 }
 switch:checked:not(:disabled) {
@@ -604,7 +678,7 @@ switch:checked:not(:disabled):active {
 switch:not(:checked):not(:disabled):hover {background-color: @BORDER@;}
 switch:not(:checked):not(:disabled):active {background-color: @HOVER@;}
 switch:checked:not(:disabled) slider {
-  background-color: @ACCENT_FG@;
+  background-color: @SWITCH_HANDLE@;
   border-color: @ACCENT@;
 }
 switch:checked:not(:disabled):hover slider {border-color: @ACCENT_HOVER@;}
@@ -708,7 +782,7 @@ switch:not(:disabled):hover slider,
 switch:not(:disabled):active slider,
 switch:not(:disabled):backdrop slider {background-image: none;}
 switch:not(:disabled):not(:checked):hover slider,
-switch:not(:disabled):not(:checked):active slider {background-color: @CONTROL_NEUTRAL@;}
+switch:not(:disabled):not(:checked):active slider {background-color: @SWITCH_HANDLE@;}
 /* Level meters are not progress indicators: retain warning and full states. */
 levelbar trough {
   border-color: transparent;
@@ -721,13 +795,13 @@ levelbar block {border-width: 0;}
 levelbar.horizontal block {min-height: 8px;}
 levelbar.vertical block {min-width: 8px;}
 levelbar:not(.discrete) block {border-radius: 99px;}
-levelbar:not(:disabled) block:not(.empty) {background-color: @ACCENT@;}
+levelbar:not(:disabled) block:not(.empty) {background-color: @LEVEL@;}
 levelbar:not(:disabled) block.low {background-color: @WARNING@;}
 levelbar:not(:disabled) block.full {background-color: @SUCCESS@;}
 levelbar:not(:disabled) block.empty {background-color: alpha(currentColor, 0.15);}
 
-/* Rounded track ends and a 24 x 18px capsule on unmarked standard scales.
- * GTK3 includes the 1px border in the measured thumb and track. */
+/* Rounded track ends and a 20px circular thumb on standard scales.
+ * The GTK3 1px border accounts for the released libadwaita edge. */
 progressbar:not(.osd):not(:disabled) trough,
 progressbar:not(.osd):not(:disabled) trough:not(.empty) progress,
 scale:not(.color):not(:disabled):not(.fine-tune) trough,
@@ -737,23 +811,23 @@ scale:not(.color):not(:disabled):not(.fine-tune) fill {
 }
 scale:not(.color):not(:disabled) fill {background-color: @BORDER@; border-color: @BORDER@;}
 scale.horizontal:not(.color):not(.fine-tune):not(.marks-before):not(.marks-after) slider {
-  min-width: 22px;
-  min-height: 16px;
-  margin: -7px 0;
+  min-width: 18px;
+  min-height: 18px;
+  margin: -9px;
   border-radius: 99px;
 }
 scale.vertical:not(.color):not(.fine-tune):not(.marks-before):not(.marks-after) slider {
-  min-width: 16px;
-  min-height: 22px;
-  margin: 0 -7px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: -9px;
   border-radius: 99px;
 }
 scale:not(.color):not(:disabled):not(.marks-before):not(.marks-after) slider:backdrop {background-image: none;}
 
 /* Disabled controls keep their size and semantic role; the native dimming
  * of labels and ordinary inactive controls remains intact. */
-scale.horizontal:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-height: 4px;}
-scale.vertical:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-width: 4px;}
+scale.horizontal:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-height: 2px;}
+scale.vertical:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) trough {min-width: 2px;}
 progressbar.horizontal:not(.osd):disabled trough,
 progressbar.horizontal:not(.osd):disabled trough:not(.empty) progress {min-height: 6px;}
 progressbar.vertical:not(.osd):disabled trough,
@@ -762,7 +836,7 @@ progressbar:not(.osd):disabled trough,
 progressbar:not(.osd):disabled trough:not(.empty) progress,
 scale:not(.color):disabled:not(.fine-tune) trough,
 scale:not(.color):disabled:not(.fine-tune) highlight {border-radius: 99px;}
-progressbar:not(.osd):disabled trough:not(.empty) progress,
+progressbar:disabled trough:not(.empty) progress,
 scale:not(.color):disabled highlight {
   background-image: none;
   background-color: alpha(@LEVEL@, 0.50);
@@ -786,7 +860,7 @@ switch:checked:disabled {
 }
 switch:checked:disabled slider {
   background-image: none;
-  background-color: @ACCENT_FG@;
+  background-color: alpha(@SWITCH_HANDLE@, 0.50);
   border-color: transparent;
   box-shadow: none;
 }
@@ -835,14 +909,19 @@ switch:not(:checked):disabled {
   background-color: alpha(@MENU_HOVER@, 0.50);
   border-color: transparent;
 }
-switch:not(:checked):disabled slider,
+switch:not(:checked):disabled slider {
+  background-image: none;
+  background-color: alpha(@SWITCH_HANDLE@, 0.50);
+  border-color: transparent;
+  box-shadow: none;
+}
 scale:not(.color):not(.marks-before):not(.marks-after):disabled slider {
   background-image: none;
   background-color: alpha(@CONTROL_NEUTRAL@, 0.50);
   border-color: transparent;
   box-shadow: none;
 }
-levelbar:disabled block:not(.empty) {background-color: alpha(@ACCENT@, 0.50);}
+levelbar:disabled block:not(.empty) {background-color: alpha(@LEVEL@, 0.50);}
 levelbar:disabled block.low {background-color: alpha(@WARNING@, 0.50);}
 levelbar:disabled block.full {background-color: alpha(@SUCCESS@, 0.50);}
 levelbar:disabled block.empty {background-color: alpha(#ffffff, 0.075);}
@@ -858,4 +937,63 @@ scale:not(.color):disabled fill {
   background-color: alpha(@BORDER@, 0.50);
   border-color: transparent;
   box-shadow: none;
+}
+
+/* Cell-rendered progress uses the same fixed role as GtkProgressBar. */
+treeview.view.progressbar:not(:disabled),
+treeview.view.progressbar:selected:not(:disabled),
+treeview.view.progressbar:selected:focus:not(:disabled),
+treeview.view.progressbar:selected:backdrop:not(:disabled),
+treeview.view.progressbar:backdrop:not(:disabled) {
+  background-image: none;
+  background-color: @PROGRESS@;
+  color: @PROGRESS_FG@;
+  border-color: @PROGRESS@;
+  box-shadow: none;
+}
+treeview.view.trough:not(:disabled),
+treeview.view.trough:selected:not(:disabled),
+treeview.view.trough:selected:focus:not(:disabled) {
+  background-image: none;
+  background-color: @BORDER@;
+  border-color: @BORDER@;
+  box-shadow: none;
+}
+
+/* Keep keyboard focus visible, but stroke only the raised
+ * selection surface. The capsule and its transparent gutter stay separate. */
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop) {
+  outline-style: none;
+  background-image: @ITEM_SELECTION_FOCUS_IMAGE@;
+  background-size: calc(100% - 20px) calc(100% - 4px),
+                   5px calc(100% - 12px), 5px calc(100% - 12px),
+                   8px 8px, 8px 8px, 8px 8px, 8px 8px,
+                   3px 60%, 3px 3px, 3px 3px,
+                   calc(100% - 14px) 100%, 7px calc(100% - 12px), 12px 12px, 12px 12px;
+  background-position: 14px center, 10px center, calc(100% - 2px) center,
+                       10px 2px, 10px calc(100% - 2px),
+                       calc(100% - 2px) 2px, calc(100% - 2px) calc(100% - 2px),
+                       1px 50%, 1px 20%, 1px 80%, right center,
+                       8px center, 8px top, 8px bottom;
+}
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):dir(rtl) {
+  background-position: calc(100% - 14px) center, calc(100% - 10px) center, 2px center,
+                       calc(100% - 10px) 2px, calc(100% - 10px) calc(100% - 2px),
+                       2px 2px, 2px calc(100% - 2px),
+                       calc(100% - 1px) 50%, calc(100% - 1px) 20%, calc(100% - 1px) 80%, left center,
+                       calc(100% - 8px) center, calc(100% - 8px) top, calc(100% - 8px) bottom;
+}
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):hover,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop).has-open-popup {
+  background-image: @ITEM_SELECTION_HOVER_FOCUS_IMAGE@;
+}
+list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):active,
+list:not(.navigation-sidebar) > row.activatable:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop):active {
+  background-image: @ITEM_SELECTION_ACTIVE_FOCUS_IMAGE@;
+}
+placessidebar list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop),
+stacksidebar list:not(.navigation-sidebar) > row:selected:not(:disabled):not(:drop(active)):focus:not(:backdrop) {
+  background-image: none;
+  outline-style: solid;
+  outline-color: @SELECTION_FG@;
 }

@@ -108,18 +108,24 @@
   background-color: st-transparentize(@ACCENT_FG@, 0.65);
 }
 
-/* Adjustable Quick Settings levels are distinct from checked toggles. */
+/* Adjustable levels are distinct from checked toggles throughout Shell. */
+.slider,
 .quick-settings .slider {
   -barlevel-active-background-color: @LEVEL@;
   -barlevel-background-color: @TRACK@;
-  -barlevel-height: 6px;
+  -barlevel-height: 4px;
+  -slider-handle-radius: 10px;
   -barlevel-overdrive-color: @ERROR@;
   color: @CONTROL_NEUTRAL@;
 }
-.quick-settings .slider:hover {color: #ffffff;}
+.slider:hover,
+.slider:active,
+.quick-settings .slider:hover,
+.quick-settings .slider:active {color: #ffffff;}
 
 /* The volume and brightness OSDs use a BarLevel rather than a Slider. */
 .osd-window .level {
+  -barlevel-height: 4px;
   -barlevel-active-background-color: @LEVEL@;
   -barlevel-background-color: @TRACK@;
   -barlevel-overdrive-color: @ERROR@;
@@ -131,7 +137,7 @@
 }
 .toggle-switch:hover {background-color: @BORDER@;}
 .toggle-switch:active {background-color: @HOVER@;}
-.toggle-switch .handle {background-color: @CONTROL_NEUTRAL@;}
+.toggle-switch .handle {background-color: @SWITCH_HANDLE@;}
 .toggle-switch:checked {
   background-color: @ACCENT@;
   color: @ACCENT_FG@;
@@ -144,7 +150,17 @@
   background-color: @ACCENT_ACTIVE@;
   color: @ACCENT_ACTIVE_FG@;
 }
-.toggle-switch:checked .handle {background-color: @ACCENT_FG@;}
+.toggle-switch:checked .handle {background-color: @SWITCH_HANDLE@;}
+.toggle-switch:insensitive {
+  background-color: st-transparentize(@MENU_HOVER@, 0.50);
+}
+.toggle-switch:checked:insensitive {
+  background-color: st-transparentize(@ACCENT@, 0.50);
+}
+.toggle-switch:insensitive .handle {
+  background-color: st-transparentize(@SWITCH_HANDLE@, 0.50);
+  box-shadow: none;
+}
 
 /* Text selection has the same fixed rose role as GTK. */
 StEntry {

@@ -148,6 +148,7 @@ def tokens(accent: str) -> dict[str, str]:
                 EDGE_INACTIVE='rgba(255,255,255,0.06)',
                 EDGE_POPUP='rgba(255,255,255,0.09)',
                 CONTROL_NEUTRAL=oklch(.80, .025, 270),
+                SWITCH_HANDLE='#ffffff',
                 TRACK=oklch(.56, .035, 270),
                 ACCENT=accent, ACCENT_FG=fg,
                 ACCENT_HOVER=hover, ACCENT_HOVER_FG=fg,
@@ -251,11 +252,6 @@ def shell_recolor(css: str, accent: str) -> tuple[str, dict[str, int]]:
         counts['text_selection'] = counts.get('text_selection', 0) + n
         return selectors + '{' + body + '}'
     css = re.sub(r'([^{}]+)\{([^{}]*)\}', selection_rule, css)
-    # Replace whole accent tokens, including those inside Shell color functions.
-    for key, replacement in [('-st-accent-fg-color', values['ACCENT_FG']),
-                             ('-st-accent-color', values['ACCENT'])]:
-        css, n = re.subn(r'(?<![\w-])' + re.escape(key) + r'(?![\w-])', replacement, css)
-        counts[key] = n
     def replace(m: re.Match[str]) -> str:
         h = m.group(0).lower()
         k = STOCK_DARK.get(h)
@@ -264,6 +260,11 @@ def shell_recolor(css: str, accent: str) -> tuple[str, dict[str, int]]:
             return values[k]
         return m.group(0)
     css = re.sub(r'(?<![\w-])#[0-9a-fA-F]{6}(?![\da-fA-F])', replace, css)
+    # Replace whole accent tokens, including those inside Shell color functions.
+    for key, replacement in [('-st-accent-fg-color', values['ACCENT_FG']),
+                             ('-st-accent-color', values['ACCENT'])]:
+        css, n = re.subn(r'(?<![\w-])' + re.escape(key) + r'(?![\w-])', replacement, css)
+        counts[key] = n
     if counts['-st-accent-color'] == 0:
         raise ThemeError('GNOME Shell stylesheet has no native -st-accent-color tokens; release mismatch')
     css += '\n/* Ashtadala overrides */\n'

@@ -33,8 +33,8 @@ class CrossToolkitTests(unittest.TestCase):
             for selector, role in (('.toggle-switch', 'MENU_HOVER'),
                                    ('.toggle-switch:hover', 'BORDER'),
                                    ('.toggle-switch:active', 'HOVER'),
-                                   ('.toggle-switch .handle', 'CONTROL_NEUTRAL'),
-                                   ('.toggle-switch:checked .handle', 'ACCENT_FG'),
+                                   ('.toggle-switch .handle', 'SWITCH_HANDLE'),
+                                   ('.toggle-switch:checked .handle', 'SWITCH_HANDLE'),
                                    ('.toggle-switch:checked', 'ACCENT'),
                                    ('.toggle-switch:checked:hover', 'ACCENT_HOVER'),
                                    ('.toggle-switch:checked:active', 'ACCENT_ACTIVE')):

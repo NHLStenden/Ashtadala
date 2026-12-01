@@ -116,12 +116,11 @@ class ItemSelectionTests(unittest.TestCase):
                 self.assertFalse(declarations(css, prefix + f':selected:dir({direction})'))
         self.assertNotIn('.nautilus-list-view', t.expand('gtk3.css', t.tokens(accent)))
 
-    def test_gtk3_navigation_does_not_inherit_capsule(self):
+    def test_gtk3_active_navigation_remains_solid(self):
         v = t.tokens(t.ACCENTS['peach'])
         css = t.expand('gtk3.css', v)
         for node in ('placessidebar.sidebar row', '.navigation-sidebar > row'):
             for suffix in (':not(:disabled):not(:drop(active))',
-                           ':not(:disabled):not(:drop(active)):backdrop',
                            ':not(:disabled):not(:backdrop):not(:drop(active)):hover',
                            ':not(:disabled):not(:backdrop):not(:drop(active)):active',
                            ':not(:disabled):not(:backdrop):not(:drop(active)).has-open-popup'):

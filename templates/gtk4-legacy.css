@@ -33,9 +33,9 @@
   headerbar {background-color: @PANEL@;}
   headerbar:backdrop {background-color: @BG@;}
   .view:not(:selected):not(:disabled) {background-color: @DEEP@;}
-  /* Stock GTK4 uses a thin bordered trough, unlike libadwaita's 6px track. */
-  scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-height: 4px;}
-  scale.vertical:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-width: 4px;}
+  /* Match the 4px standard track with a 1px native border. */
+  scale.horizontal:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-height: 2px;}
+  scale.vertical:not(.color):not(:disabled):not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-width: 2px;}
   scale:not(.color):not(:disabled) > trough {border-color: @TRACK@;}
   /* The 1px stock border brings the progress track to 8px.
    * Libadwaita already uses an unbordered 8px track. */
@@ -43,6 +43,55 @@
   progressbar.horizontal:not(.osd):not(:disabled) > trough:not(.empty) > progress {min-height: 6px;}
   progressbar.vertical:not(.osd):not(:disabled) > trough,
   progressbar.vertical:not(.osd):not(:disabled) > trough:not(.empty) > progress {min-width: 6px;}
+  scale.horizontal:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-height: 2px;}
+  scale.vertical:not(.color):disabled:not(.fine-tune):not(.marks-before):not(.marks-after) > trough {min-width: 2px;}
+  scale:not(.color):not(.fine-tune) > trough,
+  scale:not(.color):not(.fine-tune) > trough > highlight,
+  scale:not(.color):not(.fine-tune) > trough > fill {border-radius: 99px;}
+  scale:not(.color) > trough > fill {background-color: @BORDER@; border-color: @BORDER@;}
+  scale:not(.color):disabled,
+  progressbar:disabled,
+  levelbar:disabled,
+  switch:disabled {opacity: 0.5;}
+  progressbar.horizontal:not(.osd):disabled > trough,
+  progressbar.horizontal:not(.osd):disabled > trough:not(.empty) > progress {min-height: 6px;}
+  progressbar.vertical:not(.osd):disabled > trough,
+  progressbar.vertical:not(.osd):disabled > trough:not(.empty) > progress {min-width: 6px;}
+  progressbar:not(.osd) > trough,
+  progressbar:not(.osd) > trough:not(.empty) > progress {border-radius: 99px; box-shadow: none;}
+  switch {padding: 2px;}
+  switch > slider {
+    min-width: 18px;
+    min-height: 18px;
+    margin: 0;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,6,0.2);
+  }
+  switch:disabled > slider {border-color: transparent; box-shadow: none;}
+  levelbar > trough {padding: 0; border-width: 0; background-color: transparent; box-shadow: none;}
+  levelbar > trough > block {border-width: 0;}
+  levelbar.horizontal > trough > block {min-height: 8px;}
+  levelbar.vertical > trough > block {min-width: 8px;}
+  levelbar:not(.discrete) > trough > block {border-radius: 99px;}
+  treeview.view.progressbar:not(:disabled),
+  treeview.view.progressbar:selected:not(:disabled),
+  treeview.view.progressbar:selected:focus:not(:disabled),
+  treeview.view.progressbar:selected:backdrop:not(:disabled),
+  treeview.view.progressbar:backdrop:not(:disabled) {
+    background-image: none;
+    background-color: @PROGRESS@;
+    color: @PROGRESS_FG@;
+    border-color: @PROGRESS@;
+    box-shadow: none;
+  }
+  treeview.view.trough:not(:disabled),
+  treeview.view.trough:selected:not(:disabled),
+  treeview.view.trough:selected:focus:not(:disabled) {
+    background-image: none;
+    background-color: @BORDER@;
+    border-color: @BORDER@;
+    box-shadow: none;
+  }
   notebook > header.top > tabs > tab:checked:not(:disabled) {box-shadow: inset 0 -4px @TAB@;}
   notebook > header.bottom > tabs > tab:checked:not(:disabled) {box-shadow: inset 0 4px @TAB@;}
   notebook > header.left > tabs > tab:checked:not(:disabled) {box-shadow: inset -4px 0 @TAB@;}
